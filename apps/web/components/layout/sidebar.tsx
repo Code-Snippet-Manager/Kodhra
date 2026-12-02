@@ -1,6 +1,6 @@
 "use client";
-import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "motion/react";
+import CreateNewFolder from "@/components/folder/create-new-folder";
+import { clsx } from "cn";
 import {
   BookOpen,
   BookOpenCheck,
@@ -20,28 +20,11 @@ import {
   Telescope,
   UserLock,
 } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { FieldGroup, FieldLabel, FieldSet } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "@/components/ui/input-group";
-import { Textarea } from "@/components/ui/textarea";
-import { toast } from "@/components/ui/toast";
-import { clsx } from "cn";
-import CreateNewFolder from "@/components/folder/create-new-folder";
+import { useEffect, useState } from "react";
 export const SIDEBAR_ITEMS = [
   {
     category: "Main Pages",

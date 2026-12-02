@@ -49,14 +49,6 @@ type ImportFile = {
   error?: string;
 };
 
-type Snippet = {
-  _id: string;
-  title: string;
-  language: string;
-  code: string;
-  description?: string;
-  createdAt: string;
-};
 
 const LANGUAGES = [
   "javascript",
@@ -102,7 +94,7 @@ export default function ImportExport() {
   const [files, setFiles] = useState<ImportFile[]>([]);
   const [isDragging, setIsDragging] = useState(false);
   const [isImporting, setIsImporting] = useState(false);
-  const [previewOpen, setPreviewOpen] = useState(false);
+  const [] = useState(false);
 
   const [exportLanguage, setExportLanguage] = useState("all");
   const [exportFormat, setExportFormat] = useState("json");
@@ -252,7 +244,7 @@ export default function ImportExport() {
   return (
     <div className="mx-auto w-full max-w-6xl space-y-8 pb-10 p-3">
       <Tabs defaultValue="import" className="space-y-6">
-        <TabsList className="grid h-11 w-full max-w-[400px] grid-cols-2">
+        <TabsList className="grid h-11 w-full max-w-100 grid-cols-2">
           <TabsTrigger value="import" className="gap-2">
             <Upload className="h-4 w-4" />
             Import
@@ -322,7 +314,7 @@ export default function ImportExport() {
                 onDragLeave={() => setIsDragging(false)}
                 onDrop={handleDrop}
                 onClick={() => fileInputRef.current?.click()}
-                className={`flex min-h-[250px] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-8 text-center transition-all ${
+                className={`flex min-h-62.5 cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-8 text-center transition-all ${
                   isDragging
                     ? "border-primary bg-primary/5 scale-[0.99]"
                     : "border-muted-foreground/25 hover:border-primary/60 hover:bg-muted/40"

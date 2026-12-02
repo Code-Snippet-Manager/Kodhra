@@ -2,15 +2,6 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
-    Edit,
-    ExternalLink,
-    MoreVertical,
-    Pin,
-    Star,
-    Trash,
-} from "lucide-react";
-import DOMPurify from "dompurify";
-import {
     ContextMenu,
     ContextMenuContent,
     ContextMenuGroup,
@@ -24,14 +15,20 @@ import {
     DropdownMenuGroup,
     DropdownMenuItem,
     DropdownMenuLabel,
-    DropdownMenuPortal,
     DropdownMenuSeparator,
-    DropdownMenuShortcut,
-    DropdownMenuSub,
-    DropdownMenuTrigger,
+    DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu";
-import Link from "next/link";
 import { toast } from "@/components/ui/toast";
+import DOMPurify from "dompurify";
+import {
+    Edit,
+    ExternalLink,
+    MoreVertical,
+    Pin,
+    Star,
+    Trash,
+} from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 interface NotebookType {
     _id: string;

@@ -2,7 +2,6 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { motion, scale } from "motion/react";
 import {
   Card,
   CardContent,
@@ -51,8 +50,10 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { snippetMenu as manues } from "@/lib/context-menus/snippet-menu";
 import { SnippetMenu, Snippets } from "@/types/snippet";
 import { Copy, Folder, FolderOpen, MoreVertical } from "lucide-react";
+import { motion } from "motion/react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -63,7 +64,6 @@ import {
   FaLinkedin,
   FaTwitter,
 } from "react-icons/fa";
-import { snippetMenu as manues } from "@/lib/context-menus/snippet-menu";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -128,6 +128,7 @@ export default function SnippetCard({
     } catch (error) {
       console.error("Snippet fetch error:", error);
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const deleteSnippet = async (id: string) => {
     try {
