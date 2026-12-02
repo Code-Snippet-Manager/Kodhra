@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 import { Folder } from "../model/folder.js";
+import { Notebook } from "../model/notebook.js";
 import { Snippet } from "../model/snippet.js";
-import { logger } from "../config/logger.js";
 export const getReportService = async (userId: string) => {
   const objectId = new mongoose.Types.ObjectId(userId);
   const getSnippetCount = await Snippet.countDocuments({
@@ -12,18 +12,11 @@ export const getReportService = async (userId: string) => {
     userId: objectId,
     isDeleted: false,
   });
-  const totalUniqueTags = await Snippet.aggregate([
-    {
-      $match: {
-        author: objectId,
-        isDeleted: false,
-      },
-    },
-    { $unwind: "$tags" },
-    { $group: { _id: "$tags" } },
-    { $count: "totalUniqueTags" },
-  ]);
-  const getTotalTagsCount = totalUniqueTags[0]?.totalUniqueTags ?? 0;
+  const getNotebookCount = await Notebook.countDocuments({
+    userId: objectId,
+    isDeleted: false,
+  });
+
   const getMUPLanguages = await Snippet.aggregate([
     {
       $match: {
@@ -47,14 +40,11 @@ export const getReportService = async (userId: string) => {
       },
     },
   ]);
-
-  logger.info(
-    `${JSON.stringify(getSnippetCount)}, ${getFolderCount}, ${getTotalTagsCount}, ${getMUPLanguages} `,
-  );
+ 
   return {
     getSnippetCount,
     getFolderCount,
-    getTotalTagsCount,
+    getNotebookCount,
     getMUPLanguages,
   };
 };

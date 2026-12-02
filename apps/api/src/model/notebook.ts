@@ -1,10 +1,10 @@
-import mongoose, { Schema } from "mongoose";
+import mongoose, { Schema, Types } from "mongoose";
 
 export type NotebookType = {
   title: string;
   content: string;
   version?: number;
-  userId: string;
+  userId: Types.ObjectId;
   isDeleted?: boolean;
   isFav?: boolean;
   isPinned?: boolean;

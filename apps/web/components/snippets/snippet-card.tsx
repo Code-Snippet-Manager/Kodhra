@@ -2,6 +2,7 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { motion, scale } from "motion/react";
 import {
   Card,
   CardContent,
@@ -62,16 +63,17 @@ import {
   FaLinkedin,
   FaTwitter,
 } from "react-icons/fa";
+import { snippetMenu as manues } from "@/lib/context-menus/snippet-menu";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export default function SnippetCard({
   item,
-  snippetMenu,
+  snippetMenu = manues,
   setSnippets,
 }: {
   item: Snippets;
-  snippetMenu: SnippetMenu;
+  snippetMenu?: SnippetMenu;
   setSnippets: React.Dispatch<React.SetStateAction<Snippets[] | []>>;
 }) {
   const router = useRouter();
@@ -88,7 +90,6 @@ export default function SnippetCard({
     if (typeof window === "undefined") return "";
     return `${window.location.origin}/snippet/${id}`;
   }, []);
-
   const duplicateSnippet = async (id: string) => {
     try {
       const response = await fetch(`${API_URL}/api/duplicate-snippet/${id}`, {
@@ -128,7 +129,6 @@ export default function SnippetCard({
       console.error("Snippet fetch error:", error);
     }
   }, []);
-
   const deleteSnippet = async (id: string) => {
     try {
       const response = await fetch(`${API_URL}/api/delete-snippet/${id}`, {
@@ -153,7 +153,6 @@ export default function SnippetCard({
       });
     }
   };
-
   const fetchFolder = async () => {
     const res = await fetch(
       `${process.env.NEXT_PUBLIC_API_URL}/api/get-folders`,
@@ -203,6 +202,53 @@ export default function SnippetCard({
       });
     }
   };
+  const pinSnippet = async (id: string) => {
+    try {
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/pin-snippet/${id}`,
+        {
+          method: "POST",
+          credentials: "include",
+        },
+      );
+      if (!res.ok) {
+        throw new Error("Failed to pin snippet");
+      }
+      const data = await res.json();
+      refreshSnippets();
+      toast.add({
+        title: `Snippet ${data.data.isPinned ? "pinned" : "unpinned"} successfully`,
+        description: "Your snippet has been updated successfully.",
+        type: "success",
+      });
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  const favSnippet = async (id: string) => {
+    try {
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/fav-snippet/${id}`,
+        {
+          method: "POST",
+          credentials: "include",
+        },
+      );
+      if (!res.ok) {
+        throw new Error("Failed to pin snippet");
+      }
+      const data = await res.json();
+      refreshSnippets();
+      toast.add({
+        title: `Snippet ${data.data.isFavorite ? "Favorited" : "Unfavorited"} successfully`,
+        description: "Your snippet has been updated successfully.",
+        type: "success",
+      });
+    } catch (error) {
+      console.log(error);
+    }
+  };
   const handleSnippetAction = async (action: string, snippet: Snippets) => {
     switch (action) {
       case "edit":
@@ -214,6 +260,12 @@ export default function SnippetCard({
         break;
       case "duplicate":
         await duplicateSnippet(snippet._id);
+        break;
+      case "pin":
+        await pinSnippet(snippet._id);
+        break;
+      case "fav":
+        await favSnippet(snippet._id);
         break;
       case "copy-link":
         try {
@@ -270,81 +322,168 @@ export default function SnippetCard({
     <>
       <ContextMenu key={item._id}>
         <ContextMenuTrigger>
-          <Card
-            className="mb-3 break-inside-avoid"
-            onClick={() => router.push(`/card/${item._id}`)}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            whileTap={{
+              opacity: 0.5,
+            }}
           >
-            <CardHeader className="flex justify-between items-center">
-              <div className="flex items-center gap-2 min-w-0">
-                <Avatar>
-                  <AvatarImage src={item.author?.image} />
-                  <AvatarFallback>
-                    {item.author?.name?.split(" ")[0]?.[0] ?? "U"}
-                  </AvatarFallback>
-                </Avatar>
-                <div className="min-w-0">
-                  <CardTitle className="capitalize truncate">
-                    {item.title}
-                  </CardTitle>
-                  <CardDescription className="text-xs">
-                    Author: {item.author?.name} | Language: {item.language}
-                  </CardDescription>
+            <Card
+              className="mb-3 break-inside-avoid"
+              onClick={() => router.push(`/card/${item._id}`)}
+            >
+              <CardHeader className="flex justify-between items-center">
+                <div className="flex items-center gap-2 min-w-0">
+                  <Avatar>
+                    <AvatarImage src={item.author?.image} />
+                    <AvatarFallback>
+                      {item.author?.name?.split(" ")[0]?.[0] ?? "U"}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0">
+                    <CardTitle className="capitalize truncate">
+                      {item.title}
+                    </CardTitle>
+                    <CardDescription className="text-xs">
+                      Author: {item.author?.name} | Language: {item.language}
+                    </CardDescription>
+                  </div>
                 </div>
-              </div>
-              <DropdownMenu>
-                <DropdownMenuTrigger
-                  render={
-                    <Button variant={"ghost"}>
-                      <MoreVertical size={20} />
-                    </Button>
-                  }
+                <div className="flex items-center ml-2">
+                  {item.isFavorite && (
+                    <Badge
+                      variant={"ghost"}
+                      onClick={async (e) => {
+                        e.stopPropagation();
+                        await favSnippet(item._id);
+                      }}
+                      render={
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          width="24"
+                          height="24"
+                          viewBox="0 0 24 24"
+                          fill="currentColor"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          className="lucide lucide-star-check preview-icon"
+                        >
+                          <path d="m19.06 12.501 2.78-2.707a.53.53 0 0 0-.294-.905l-5.166-.755a2.1 2.1 0 0 1-1.595-1.16l-2.31-4.68a.53.53 0 0 0-.95.001L9.216 6.974a2.1 2.1 0 0 1-1.597 1.16l-5.165.755a.53.53 0 0 0-.294.906l3.736 3.637a2.1 2.1 0 0 1 .611 1.879l-.88 5.139a.53.53 0 0 0 .769.56l4.617-2.428.027-.014" />
+                          <path d="m15 18 2 2 4-4" />
+                        </svg>
+                      }
+                    />
+                  )}
+                  {item.isPinned && (
+                    <Badge
+                      variant={"ghost"}
+                      onClick={async (e) => {
+                        e.stopPropagation();
+                        await pinSnippet(item._id);
+                      }}
+                      render={
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          width="24"
+                          height="24"
+                          viewBox="0 0 24 24"
+                          fill="currentColor"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          className="lucide lucide-pin preview-icon"
+                        >
+                          <path d="M12 17v5" />
+                          <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z" />
+                        </svg>
+                      }
+                    />
+                  )}
+                  <DropdownMenu>
+                    <DropdownMenuTrigger
+                      render={
+                        <Button
+                          className={"rounded-full w-8 h-8"}
+                          variant={"ghost"}
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <MoreVertical size={20} />
+                        </Button>
+                      }
+                    />
+                    <DropdownMenuContent className="w-52">
+                      {snippetMenu.map((group) => (
+                        <DropdownMenuGroup key={group.label}>
+                          <DropdownMenuLabel>{group.label}</DropdownMenuLabel>
+                          {group.items.map((menu) => {
+                            const Icon = menu.icon;
+                            return (
+                              <DropdownMenuItem
+                                key={menu.value}
+                                variant={
+                                  menu.value === "delete"
+                                    ? "destructive"
+                                    : "default"
+                                }
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  handleSnippetAction(menu.value, item);
+                                }}
+                              >
+                                <Icon className="mr-2 h-4 w-4" />
+                                {(() => {
+                                  if (
+                                    menu.value !== "pin" &&
+                                    menu.value !== "fav"
+                                  ) {
+                                    return menu.label;
+                                  }
+                                  if (menu.value === "pin" && item.isPinned) {
+                                    return "Unpin";
+                                  }
+                                  if (menu.value === "fav" && item.isFavorite) {
+                                    return "Unfav";
+                                  } else {
+                                    return menu.label;
+                                  }
+                                })()}
+                              </DropdownMenuItem>
+                            );
+                          })}
+                        </DropdownMenuGroup>
+                      ))}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <CodeEditor
+                  value={item.code}
+                  language={item.language}
+                  onChange={() => {}}
+                  readOnly
+                  className="max-h-100 overflow-hidden"
                 />
-                <DropdownMenuContent className="w-52">
-                  {snippetMenu.map((group) => (
-                    <DropdownMenuGroup key={group.label}>
-                      <DropdownMenuLabel>{group.label}</DropdownMenuLabel>
-                      {group.items.map((menu) => {
-                        const Icon = menu.icon;
-                        return (
-                          <DropdownMenuItem
-                            key={menu.value}
-                            onClick={() =>
-                              handleSnippetAction(menu.value, item)
-                            }
-                          >
-                            <Icon className="mr-2 h-4 w-4" />
-                            {menu.label}
-                          </DropdownMenuItem>
-                        );
-                      })}
-                    </DropdownMenuGroup>
+                <p className="line-clamp-2 mt-2">{item.description}</p>
+              </CardContent>
+              <CardFooter className="flex flex-col items-start gap-3">
+                <div className="flex flex-wrap gap-2">
+                  {item.tags?.map((tag) => (
+                    <Badge key={tag} variant="link">
+                      #{tag}
+                    </Badge>
                   ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </CardHeader>
-            <CardContent>
-              <CodeEditor
-                value={item.code}
-                language={item.language}
-                onChange={() => {}}
-                readOnly
-                className="max-h-100 overflow-hidden"
-              />
-              <p className="line-clamp-2 mt-2">{item.description}</p>
-            </CardContent>
-            <CardFooter className="flex flex-col items-start gap-3">
-              <div className="flex flex-wrap gap-2">
-                {item.tags?.map((tag) => (
-                  <Badge key={tag} variant="link">
-                    #{tag}
-                  </Badge>
-                ))}
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Created on: {new Date(item.createdAt).toLocaleDateString()}
-              </p>
-            </CardFooter>
-          </Card>
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Created on: {new Date(item.createdAt).toLocaleDateString()}
+                </p>
+              </CardFooter>
+            </Card>
+          </motion.div>
         </ContextMenuTrigger>
         <ContextMenuContent className="w-52">
           {snippetMenu.map((group) => (
@@ -369,6 +508,7 @@ export default function SnippetCard({
           ))}
         </ContextMenuContent>
       </ContextMenu>
+
       <Dialog open={openShareDialog} onOpenChange={setOpenShareDialog}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>

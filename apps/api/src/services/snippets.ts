@@ -346,3 +346,21 @@ export const moveSnippetService = async (userId: string, snippetId: string, fold
   await session.endSession();
   return result;
 };
+
+export const pinSnippetService = async (userId: string, snippetId: string) => {
+  const updatePinStatus = await Snippet.findOneAndUpdate(
+    { _id: snippetId, author: userId },
+    [{ $set: { isPinned: { $not: { $ifNull: ["$isPinned", false] } } } }],
+    { new: true, updatePipeline:true },
+  );
+  return updatePinStatus;
+};
+
+export const favSnippetService = async (userId: string, snippetId: string) => {
+  const updateFavStatus = await Snippet.findOneAndUpdate(
+    { _id: snippetId, author: userId },
+    [{ $set: { isFavorite: { $not: { $ifNull: ["$isFavorite", false] } } } }],
+    { new: true, updatePipeline:true },
+  );
+  return updateFavStatus;
+};

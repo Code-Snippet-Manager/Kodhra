@@ -1,9 +1,8 @@
 "use client";
-
-import Editor, { EditorProps } from "@monaco-editor/react";
+import Editor from "@monaco-editor/react";
+import { EditorOptions } from "@tiptap/core";
 import { clsx } from "cn";
-import React, { useMemo } from "react";
-
+import React from "react";
 interface CodeEditorProps {
   value: string;
   language: string;
@@ -11,9 +10,8 @@ interface CodeEditorProps {
   readOnly?: boolean;
   className?: React.ComponentProps<"div">["className"];
   dynamicHeight?: boolean;
-  props?: EditorProps;
+  props?: EditorOptions;
 }
-
 export default function CodeEditor({
   value,
   language,
@@ -23,27 +21,18 @@ export default function CodeEditor({
   dynamicHeight = true,
   props,
 }: CodeEditorProps) {
-  const editorHeight = useMemo(() => {
-    const lineCount = value.split("\n").length;
-    const lineHeight = 21;
-    const padding = 32;
-    const minHeight = 100;
-    const maxHeight = 500;
-    return Math.min(Math.max(lineCount * lineHeight + padding, minHeight), maxHeight);
-  }, [value]);
-
+  const lineCount = value.split("\n").length;
+  const editorHeight = Math.min(Math.max(lineCount * 21 + 32, 100), 500);
   return (
-    <div className={clsx("rounded-lg border", className)}>
+    <div className={clsx("rounded-lg border overflow-hidden", className)}>
       <Editor
-        className="h-100"
         language={language}
         theme="vs-dark"
         value={value}
         onChange={(value) => onChange?.(value ?? "")}
-        height={dynamicHeight ? `${editorHeight}px` : undefined}
+        height={dynamicHeight ? `${editorHeight}px` : "300px"}
         options={{
           ...props,
-          contextmenu: !readOnly,
           fontSize: 14,
           lineHeight: 21,
           minimap: { enabled: false },
@@ -51,7 +40,10 @@ export default function CodeEditor({
           automaticLayout: true,
           tabSize: 2,
           scrollBeyondLastLine: false,
-          padding: { top: 16, bottom: 16 },
+          padding: {
+            top: 16,
+            bottom: 16,
+          },
           formatOnPaste: true,
           formatOnType: true,
           quickSuggestions: true,
@@ -60,9 +52,10 @@ export default function CodeEditor({
           tabCompletion: "on",
           autoClosingBrackets: "always",
           autoClosingQuotes: "always",
+          mouseWheelZoom: true,
           readOnly,
           domReadOnly: readOnly,
-          mouseWheelZoom: true,
+          contextmenu: !readOnly,
         }}
       />
     </div>

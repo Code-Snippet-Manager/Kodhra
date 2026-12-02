@@ -1,44 +1,23 @@
 "use client";
-import { Badge } from "@/components/ui/badge";
+import NotebookCard from "@/components/notebook/notebook-card";
 import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
   CardFooter,
   CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
-import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuGroup,
-  ContextMenuItem,
-  ContextMenuLabel,
-  ContextMenuTrigger,
-} from "@/components/ui/context-menu";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
-import { toast } from "@/components/ui/toast";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertCircle,
-  ArrowUpRight,
-  BookOpen,
-  CalendarDays,
-  Clock,
-  Edit,
-  ExternalLink,
-  FileText,
   NotebookPen,
-  Pin,
   Plus,
   RefreshCw,
   Search,
-  Star,
-  Trash,
 } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 interface NotebookType {
   _id: string;
@@ -106,7 +85,6 @@ const fadeVariants = {
     },
   },
 };
-const isTrue = (value: boolean | string) => value === true || value === "true";
 const getPlainText = (html: string) => {
   if (!html) return "";
   if (typeof window === "undefined") {
@@ -123,31 +101,6 @@ const getPlainText = (html: string) => {
   }
   const doc = new DOMParser().parseFromString(html, "text/html");
   return (doc.body.textContent || "").replace(/\s+/g, " ").trim();
-};
-const formatDate = (date: string) => {
-  if (!date) return "Unknown date";
-  const parsed = new Date(date);
-  if (Number.isNaN(parsed.getTime())) {
-    return "Unknown date";
-  }
-  return new Intl.DateTimeFormat("en-IN", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  }).format(parsed);
-};
-const formatRelativeDate = (date: string) => {
-  if (!date) return "Unknown";
-  const parsed = new Date(date);
-  if (Number.isNaN(parsed.getTime())) {
-    return "Unknown";
-  }
-  const days = Math.round(
-    (parsed.getTime() - Date.now()) / (1000 * 60 * 60 * 24),
-  );
-  return new Intl.RelativeTimeFormat("en", {
-    numeric: "auto",
-  }).format(days, "day");
 };
 
 function NotebookSkeleton() {
@@ -227,7 +180,6 @@ function EmptyState({
   );
 }
 export default function Notebook() {
-  const router = useRouter();
   const [notebooks, setNotebooks] = useState<NotebookType[]>([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
@@ -292,36 +244,6 @@ export default function Notebook() {
   }, [notebooks, search]);
   const handleRefresh = () => {
     getNotebooks();
-  };
-
-  const deletNotebook = async (id: string) => {
-    try {
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/delete-notebook/${id}`,
-        {
-          method: "POST",
-          credentials: "include",
-        },
-      );
-      if (!res.ok) {
-        throw new Error("Unable to delete notebook. Please try again.");
-      }
-      toast.add({
-        title: "Notebook Deleted",
-        description: "Your notebook is Successfully Deleted.",
-        type: "success",
-      });
-      getNotebooks();
-      return;
-    } catch (error) {
-      if (error instanceof Error) {
-        toast.add({
-          title: "Error Deleting Notebook",
-          description: error.message,
-          type: "error",
-        });
-      }
-    }
   };
 
   return (
@@ -447,14 +369,10 @@ export default function Notebook() {
               variants={containerVariants}
               initial="hidden"
               animate="visible"
-              className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
+              className="columns-3"
             >
               <AnimatePresence mode="popLayout">
                 {filteredNotebooks.map((notebook) => {
-                  const preview = getPlainText(notebook.content);
-                  const pinned = isTrue(notebook.isPinned);
-                  const favorite = isTrue(notebook.isFav);
-                  const publicNotebook = isTrue(notebook.isPublic);
                   return (
                     <motion.div
                       key={notebook._id}
@@ -463,204 +381,12 @@ export default function Notebook() {
                       initial="hidden"
                       animate="visible"
                       exit="exit"
-                      whileHover={{
-                        y: -4,
-                        transition: { duration: 0.2 },
-                      }}
                       className="h-full"
                     >
-                      <ContextMenu>
-                        <ContextMenuTrigger>
-                          <Card
-                            className="group flex h-full cursor-default flex-col overflow-hidden border-border/70 transition-colors duration-200 hover:border-primary/30 hover:shadow-md"
-                            onClick={() =>
-                              router.push(`/notebook/${notebook._id}`)
-                            }
-                          >
-                            {/* Card Header */}
-                            <CardHeader className="space-y-4">
-                              <div className="flex items-start justify-between gap-3 max-w-[80%]">
-                                <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 transition-colors group-hover:bg-primary/15">
-                                  <FileText className="size-5 text-primary" />
-                                </div>
-                                <div className="flex flex-wrap justify-end gap-1.5">
-                                  {pinned && (
-                                    <Badge
-                                      variant="secondary"
-                                      className="gap-1"
-                                    >
-                                      <Pin className="size-3" />
-                                      Pinned
-                                    </Badge>
-                                  )}
-                                  {favorite && (
-                                    <Badge
-                                      variant="outline"
-                                      className="gap-1 border-yellow-500/30 text-yellow-600"
-                                    >
-                                      <Star className="size-3 fill-current" />
-                                      Favorite
-                                    </Badge>
-                                  )}
-                                </div>
-                              </div>
-                              <div className="space-y-2 max-w-[80%]">
-                                <CardTitle className="truncate text-base">
-                                  {notebook.title || "Untitled Notebook"}
-                                </CardTitle>
-                                <p className="line-clamp-3 min-h-18 text-sm leading-relaxed text-muted-foreground">
-                                  {preview ||
-                                    "No content available. Start writing your ideas..."}
-                                </p>
-                              </div>
-                            </CardHeader>
-                            {/* Card Footer */}
-                            <CardFooter className="mt-auto flex flex-col items-stretch gap-3 border-t bg-muted/20 px-5 py-4">
-                              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
-                                <span className="flex items-center gap-1.5">
-                                  <Clock className="size-3.5" />
-                                  Updated{" "}
-                                  {formatRelativeDate(notebook.updatedAt)}
-                                </span>
-                                <span className="flex items-center gap-1.5">
-                                  <CalendarDays className="size-3.5" />
-                                  {formatDate(notebook.createdAt)}
-                                </span>
-                              </div>
-                              <div className="flex items-center justify-between gap-2">
-                                <div className="flex items-center gap-2">
-                                  {publicNotebook && (
-                                    <Badge variant="outline">Public</Badge>
-                                  )}
-                                  <span className="text-xs text-muted-foreground">
-                                    v{notebook.version}
-                                  </span>
-                                </div>
-                                <Button
-                                  size="sm"
-                                  variant="ghost"
-                                  className="gap-1"
-                                >
-                                  <Link href={`/notebook/${notebook._id}`}>
-                                    Open
-                                  </Link>
-                                  <ArrowUpRight className="size-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                                </Button>
-                              </div>
-                            </CardFooter>
-                          </Card>
-                        </ContextMenuTrigger>
-                        {/* Context Menu */}
-                        <ContextMenuContent className="w-52">
-                          <ContextMenuGroup>
-                            <ContextMenuLabel>Actions</ContextMenuLabel>
-                            <ContextMenuItem>
-                              <Link
-                                href={`/notebook/${notebook._id}`}
-                                className="flex cursor-pointer items-center"
-                              >
-                                <ExternalLink className="mr-2 size-4" />
-                                Open
-                              </Link>
-                            </ContextMenuItem>
-                            <ContextMenuItem>
-                              <Link
-                                href={`/notebook/edit/${notebook._id}`}
-                                className="flex cursor-pointer items-center"
-                              >
-                                <Edit className="mr-2 size-4" />
-                                Edit Notebook
-                              </Link>
-                            </ContextMenuItem>
-                            <ContextMenuItem
-                              onClick={async () => {
-                                try {
-                                  const res = await fetch(
-                                    `${process.env.NEXT_PUBLIC_API_URL}/api/pin-notebook/${notebook._id}`,
-                                    { method: "POST", credentials: "include" },
-                                  );
-                                  if (!res.ok) {
-                                    throw new Error("Error to pin notebook");
-                                  } else {
-                                    toast.add({
-                                      title: "Success",
-                                      description:
-                                        "Notebook pinned successfully",
-                                      type: "success",
-                                    });
-                                    getNotebooks();
-                                  }
-                                } catch (error) {
-                                  if (error instanceof Error) {
-                                    toast.add({
-                                      title: "Error",
-                                      description: error.message,
-                                      type: "error",
-                                    });
-                                    return;
-                                  }
-                                  console.log(error);
-                                }
-                              }}
-                            >
-                              <Pin className="size-4" />
-                              {notebook.isPinned === "true"
-                                ? "Unpin Notebook"
-                                : "Pin Notebook"}
-                            </ContextMenuItem>
-                            <ContextMenuItem
-                              onClick={async () => {
-                                try {
-                                  const res = await fetch(
-                                    `${process.env.NEXT_PUBLIC_API_URL}/api/fav-notebook/${notebook._id}`,
-                                    { method: "POST", credentials: "include" },
-                                  );
-                                  if (!res.ok) {
-                                    throw new Error(
-                                      "Error to Favorited notebook",
-                                    );
-                                  } else {
-                                    toast.add({
-                                      title: "Success",
-                                      description:
-                                        "Notebook Favorited successfully",
-                                      type: "success",
-                                    });
-                                    getNotebooks();
-                                  }
-                                } catch (error) {
-                                  if (error instanceof Error) {
-                                    toast.add({
-                                      title: "Error",
-                                      description: error.message,
-                                      type: "error",
-                                    });
-                                    return;
-                                  }
-                                  console.log(error);
-                                }
-                              }}
-                            >
-                              <Star className=" size-4" />
-                              {notebook.isFav === "true"
-                                ? "Unfavorite Notebook"
-                                : "Favorite Notebook"}
-                            </ContextMenuItem>
-                          </ContextMenuGroup>
-                          <ContextMenuGroup>
-                            <ContextMenuGroup>
-                              <ContextMenuLabel>Danger</ContextMenuLabel>
-                              <ContextMenuItem
-                                variant="destructive"
-                                onClick={() => deletNotebook(notebook._id)}
-                              >
-                                <Trash />
-                                Delete
-                              </ContextMenuItem>
-                            </ContextMenuGroup>
-                          </ContextMenuGroup>
-                        </ContextMenuContent>
-                      </ContextMenu>
+                      <NotebookCard
+                        notebook={notebook}
+                        refreshNotebook={getNotebooks}
+                      />
                     </motion.div>
                   );
                 })}

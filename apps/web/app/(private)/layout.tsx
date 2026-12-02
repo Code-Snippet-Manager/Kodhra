@@ -25,7 +25,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <div className={`${inter.className} w-full h-full flex justify-start max-w-360 mx-auto`}>
       <Sidebar />
-      <main className="flex-1 h-screen overflow-x-auto scrollbar-thin scroll-bar-thumb-gray-300">
+      <main className="flex-1 h-screen overflow-x-auto scrollbar-thin scroll-bar-thumb-gray-300 scrollbar-gutter-stable">
         <AppHeader />
         <TooltipProvider>{children}</TooltipProvider>
       </main>

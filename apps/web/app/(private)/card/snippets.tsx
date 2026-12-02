@@ -1,9 +1,9 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import SnippetCard from "@/components/ui/snippet-card";
+import SnippetCard from "@/components/snippets/snippet-card";
 import { toast } from "@/components/ui/toast";
-import { snippetMenu } from "@/lib/snippet/snippet-menu";
+import { snippetMenu } from "@/lib/context-menus/snippet-menu";
 import type { Snippets } from "@/types/snippet";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

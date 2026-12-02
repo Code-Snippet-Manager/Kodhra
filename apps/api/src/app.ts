@@ -12,9 +12,14 @@ import { folderRouter } from "./routes/folder.js";
 import { reportRouter } from "./routes/reports.js";
 import { notebookRouter } from "./routes/notebook.js";
 import { restoreRouter } from "./routes/restore.js";
+import { pinFavRouter } from "./routes/pin-fav.js";
 export const app = express();
 app.disable("x-powered-by");
-app.use(helmet());
+app.use(
+  helmet({
+    contentSecurityPolicy: false,
+  }),
+);
 app.use(cors({ origin: [env.CORS_ORIGIN, "http://localhost:3000"], credentials: true }));
 await connectMongooseDB();
 app.get("/", (_req, res) => {
@@ -33,5 +38,7 @@ app.use("/api", folderRouter);
 app.use("/api", reportRouter);
 app.use("/api", notebookRouter);
 app.use("/api", restoreRouter);
+app.use("/api", pinFavRouter);
+
 app.use(notFoundMiddleware);
 app.use(errorHandler);

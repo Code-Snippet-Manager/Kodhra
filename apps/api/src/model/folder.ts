@@ -40,6 +40,14 @@ const folderSchema = new mongoose.Schema(
         index: true,
       },
     ],
+    folders: [
+      {
+        type: Schema.Types.ObjectId,
+        ref: "Folder",
+        default: null,
+        index: true,
+      },
+    ],
     parentFolderId: {
       type: Schema.Types.ObjectId,
       ref: "Folder",
@@ -59,6 +67,10 @@ const folderSchema = new mongoose.Schema(
       default: false,
     },
     isDeleted: {
+      type: Boolean,
+      default: false,
+    },
+    isFav: {
       type: Boolean,
       default: false,
     },

@@ -1,24 +1,12 @@
 "use client";
-import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
-import { FieldGroup, FieldLabel, FieldSet } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
-import { Textarea } from "@/components/ui/textarea";
-import { toast } from "@/components/ui/toast";
-import { clsx } from "cn";
+import { useEffect, useState } from "react";
+import { motion, AnimatePresence } from "motion/react";
 import {
   BookOpen,
   BookOpenCheck,
+  ChevronDownIcon,
   CloudDownload,
   Code2,
-  FileCode2,
   FileText,
   Folder,
   FolderPlus,
@@ -29,129 +17,234 @@ import {
   Settings,
   SquareCode,
   Star,
-  Tags,
   Telescope,
   UserLock,
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { FieldGroup, FieldLabel, FieldSet } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/components/ui/input-group";
+import { Textarea } from "@/components/ui/textarea";
+import { toast } from "@/components/ui/toast";
+import { clsx } from "cn";
+import CreateNewFolder from "@/components/folder/create-new-folder";
 export const SIDEBAR_ITEMS = [
   {
     category: "Main Pages",
     items: [
-      { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard, shortcut: "alt+d" },
-      { label: "Snippets", href: "/card", icon: Code2, shortcut: "alt+s" },
-      { label: "Folders", href: "/folder", icon: Folder, shortcut: "alt+f" },
-      { label: "Notebooks", href: "/notebook", icon: BookOpen, shortcut: "alt+n" },
-      { label: "Draft", href: "/draft", icon: FileText, shortcut: "alt+r" },
-      { label: "Recycle Bin", href: "/recyclebin", icon: Recycle, shortcut: "alt+b" },
+      {
+        label: "Dashboard",
+        href: "/dashboard",
+        icon: LayoutDashboard,
+        shortcut: "alt+d",
+      },
+      {
+        label: "Snippets",
+        href: "/card",
+        icon: Code2,
+        shortcut: "alt+s",
+      },
+      {
+        label: "Folders",
+        href: "/folder",
+        icon: Folder,
+        shortcut: "alt+f",
+      },
+      {
+        label: "Notebooks",
+        href: "/notebook",
+        icon: BookOpen,
+        shortcut: "alt+n",
+      },
+      {
+        label: "Draft",
+        href: "/draft",
+        icon: FileText,
+        shortcut: "alt+r",
+      },
+      {
+        label: "Recycle Bin",
+        href: "/recyclebin",
+        icon: Recycle,
+        shortcut: "alt+b",
+      },
     ],
   },
   {
     category: "Filters & Views",
     items: [
-      // { label: "Tags", href: "/tags", icon: Tags, shortcut: "alt+t" },
-      // { label: "Language", href: "/language", icon: FileCode2, shortcut: "alt+l" },
-      { label: "Pinned", href: "/pin", icon: Pin, shortcut: "alt+p" },
-      { label: "Favorites", href: "/fav", icon: Star, shortcut: "alt+v" },
+      {
+        label: "Pinned",
+        href: "/pin",
+        icon: Pin,
+        shortcut: "alt+p",
+      },
+      {
+        label: "Favorites",
+        href: "/fav",
+        icon: Star,
+        shortcut: "alt+v",
+      },
     ],
   },
   {
     category: "Creation Shortcuts",
     items: [
-      { label: "New Snippet", href: "/card/create", icon: SquareCode, shortcut: "alt+n" },
-      { label: "New Folder", action: "create-folder", icon: FolderPlus, shortcut: "shift+f" },
-      { label: "Create Notebook", href: "/notebook/create", icon: BookOpenCheck, shortcut: "alt+n" },
+      {
+        label: "New Snippet",
+        href: "/card/create",
+        icon: SquareCode,
+        shortcut: "ctrl+alt+s",
+      },
+      {
+        label: "New Folder",
+        action: "create-folder",
+        icon: FolderPlus,
+        shortcut: "ctrl+alt+f",
+      },
+      {
+        label: "Create Notebook",
+        href: "/notebook/create",
+        icon: BookOpenCheck,
+        shortcut: "ctrl+alt+n",
+      },
     ],
   },
   {
     category: "Search & Explore",
     items: [
-      { label: "Universal Search", href: "/search", icon: Search, shortcut: "alt+u" },
-      { label: "Explore Snippets", href: "/explore", icon: Telescope, shortcut: "alt+e" },
+      {
+        label: "Universal Search",
+        href: "/search",
+        icon: Search,
+        shortcut: "alt+u",
+      },
+      {
+        label: "Explore Snippets",
+        href: "/explore",
+        icon: Telescope,
+        shortcut: "alt+e",
+      },
     ],
   },
   {
     category: "Settings & Tools",
     items: [
-      { label: "Import / Export", href: "/import-export", icon: CloudDownload, shortcut: "alt+i" },
-      { label: "Settings", href: "/settings", icon: Settings, shortcut: "alt+g" },
-      { label: "Account", href: "/profile", icon: UserLock, shortcut: "alt+o" },
+      {
+        label: "Import / Export",
+        href: "/import-export",
+        icon: CloudDownload,
+        shortcut: "alt+i",
+      },
+      {
+        label: "Settings",
+        href: "/settings",
+        icon: Settings,
+        shortcut: "alt+g",
+      },
+      {
+        label: "Account",
+        href: "/profile",
+        icon: UserLock,
+        shortcut: "alt+o",
+      },
     ],
   },
 ];
-const colors = [
-  {
-    label: "Red",
-    value: "#EF4444",
-  },
-  {
-    label: "Blue",
-    value: "#3B82F6",
-  },
-  {
-    label: "Green",
-    value: "#22C55E",
-  },
-  {
-    label: "Yellow",
-    value: "#EAB308",
-  },
-  {
-    label: "Purple",
-    value: "#A855F7",
-  },
-];
-export default function Sidebar() {
-  const [isOpen, setIsOpen] = useState(false);
-  const [color, setColor] = useState<string | null>();
-  const path = usePathname();
-  const [folderName, setFolderName] = useState("");
-  const [folderDescription, setFolderDescription] = useState("");
-  const createFolder = async () => {
-    try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/create-folder`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name: folderName, description: folderDescription, color }),
-        credentials: "include",
-      });
-      if(!res.ok){
 
-        toast.add({
-          title: "Error",
-          description: "Failed to create folder",
-          type: "error",
-        })
-      }else{
-        toast.add({
-          title: "Success",
-          description: "Folder created successfully",
-          type: "success",
-        })
+export default function Sidebar() {
+  const router = useRouter();
+  const path = usePathname();
+
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({
+    "Main Pages": true,
+    "Filters & Views": true,
+    "Creation Shortcuts": true,
+    "Search & Explore": true,
+    "Settings & Tools": true,
+  });
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement;
+      if (
+        target.tagName === "INPUT" ||
+        target.tagName === "TEXTAREA" ||
+        target.isContentEditable
+      ) {
+        return;
       }
-      
-    } catch (error) {
-      console.log(error);
-      toast.add({
-        title: "Error",
-        description: "Failed to create folder",
-        type: "error",
-      })
-    }finally{
-      setIsOpen(false);
-    }
+      const key = e.key.toLowerCase();
+      if (e.altKey && !e.ctrlKey && !e.shiftKey) {
+        const routes: Record<string, string> = {
+          d: "/dashboard",
+          s: "/card",
+          f: "/folder",
+          n: "/notebook",
+          r: "/draft",
+          b: "/recyclebin",
+          p: "/pin",
+          v: "/fav",
+          u: "/search",
+          e: "/explore",
+          i: "/import-export",
+          g: "/settings",
+          o: "/profile",
+        };
+        if (routes[key]) {
+          e.preventDefault();
+          router.push(routes[key]);
+        }
+      }
+      if (e.ctrlKey && e.altKey && !e.shiftKey) {
+        const routes: Record<string, string> = {
+          s: "/card/create",
+          n: "/notebook/create",
+        };
+        if (key === "f") {
+          e.preventDefault();
+          return;
+        }
+        if (routes[key]) {
+          e.preventDefault();
+          router.push(routes[key]);
+        }
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [router]);
+  const toggleSection = (category: string) => {
+    setOpenSections((prev) => ({
+      ...prev,
+      [category]: !prev[category],
+    }));
   };
+
   return (
-    <div className="w-62.5 border border-r  overflow-y-auto h-screen scrollbar-none hover:scrollbar-thin scrollbar-thumb-gray-300">
-      <div className="flex items-center gap-2  top-0 sticky bg-transparent backdrop-blur-2xl px-2 z-1 h-13.75">
+    <div className="w-62.5 border-r overflow-y-auto h-screen scrollbar-thumb-sidebar scrollbar-gutter-stable scrollbar-thin">
+      {/* Sidebar Logo */}
+      <div className="flex items-center gap-2 top-0 sticky bg-transparent backdrop-blur-2xl px-2 z-10 h-13.75">
         <Image
-          src={"/icons/kodhra.webp"}
+          src="/icons/kodhra.webp"
           width={30}
           height={30}
-          alt="Logo of kodhra"
+          alt="Logo of Kodhra"
           className="w-7.5 h-7.5 dark:invert-100"
         />
         <div className="leading-none">
@@ -159,112 +252,104 @@ export default function Sidebar() {
           <span className="text-xs">Code Snippet Manager</span>
         </div>
       </div>
+      {/* Sidebar Navigation */}
       <nav className="px-2">
-        {SIDEBAR_ITEMS.map((item) => {
+        {SIDEBAR_ITEMS.map((section) => {
+          const sectionOpen = !!openSections[section.category];
           return (
-            <div key={item.category}>
-              <span className="text-zinc-500 text-xs mt-2">{item.category}</span>
-              <ul className="gap-1 flex flex-col">
-                {item.items.map((item) => {
-                  return (
-                    <li key={item.label} className="relative flex items-center group">
-                      {item.label === "New Folder" ? (
-                        <Dialog open={isOpen} onOpenChange={setIsOpen}>
-                          <DialogTrigger
-                            render={
-                              <Button
-                                variant="ghost"
-                                className="text-sm flex gap-2 items-center justify-start px-2 py-1.5 hover:bg-gray-50 rounded flex-1 transition"
-                              >
-                                <item.icon size={18} />
-                                <span>New Folder</span>
-                              </Button>
-                            }
-                          />
-                          <DialogContent>
-                            <DialogHeader>
-                              <DialogTitle>Create a new folder</DialogTitle>
-                            </DialogHeader>
-                            <FieldSet>
-                              <FieldGroup className="gap-2">
-                                <FieldLabel htmlFor="name" className="gap-x-0">
-                                  Folder Name<span className="text-red-700">*</span>
-                                </FieldLabel>
-                                <InputGroup>
-                                  <InputGroupInput
-                                    placeholder="E.g. New Folder"
-                                    name="name"
-                                    id="name"
-                                    autoComplete="off"
-                                    onChange={(e) => setFolderName(e.target.value)}
-                                  />
-                                  <InputGroupAddon>
-                                    <FolderPlus size={18} />
-                                  </InputGroupAddon>
-                                </InputGroup>
-                              </FieldGroup>
-                              <FieldGroup className="gap-2">
-                                <FieldLabel htmlFor="description" className="gap-x-1">
-                                  Description{" "}
-                                  <span className="text-xs font-normal text-gray-500">
-                                    (optional)
-                                  </span>
-                                </FieldLabel>
-                                <Textarea
-                                  id="description"
-                                  placeholder="Enter Description"
-                                  onChange={(e) => setFolderDescription(e.target.value)}
-                                />
-                              </FieldGroup>
-                              <label htmlFor="color">Select Color</label>
-                              <div className="flex gap-2 items-center justify-between">
-                                {colors.map((item) => {
-                                  return (
-                                    <div
-                                      key={item.label}
-                                      onClick={() => setColor(item.value)}
-                                      className="flex items-center gap-2 focus:outline-2 rounded-full outline-card-foreground"
-                                      tabIndex={0}
-                                    >
-                                      <div
-                                        className="w-10 h-10 rounded-full"
-                                        style={{ backgroundColor: item.value }}
-                                      ></div>
-                                    </div>
-                                  );
-                                })}
-                                <Input
-                                  type="color"
-                                  className="w-10 h-10 rounded-full"
-                                  onChange={(e) => setColor(e.target.value as string)}
-                                />
-                              </div>
-                              <Button onClick={createFolder}>Create</Button>
-                            </FieldSet>
-                          </DialogContent>
-                        </Dialog>
-                      ) : (
-                        <Link
+            <div key={section.category}>
+              {/* Section Trigger */}
+              <button
+                type="button"
+                onClick={() => toggleSection(section.category)}
+                aria-expanded={sectionOpen}
+                className="flex w-full items-center text-zinc-500 text-xs mt-2 py-1 group cursor-pointer hover:border-dashed hover:border-zinc-300 dark:hover:border-zinc-700 border border-transparent transition-all"
+              >
+                {section.category}
+                <ChevronDownIcon
+                  size={16}
+                  className={clsx(
+                    "ml-auto transform transition-transform duration-300 ease-in-out",
+                    {
+                      "rotate-180": sectionOpen,
+                      "rotate-0": !sectionOpen,
+                    },
+                  )}
+                />
+              </button>
+              {/* Animated Section Content */}
+              <AnimatePresence initial={false}>
+                {sectionOpen && (
+                  <motion.ul
+                    key={section.category}
+                    initial={{
+                      height: 0,
+                      opacity: 0,
+                    }}
+                    animate={{
+                      height: "auto",
+                      opacity: 1,
+                    }}
+                    exit={{
+                      height: 0,
+                      opacity: 0,
+                    }}
+                    transition={{
+                      height: {
+                        duration: 0.3,
+                        ease: "easeInOut",
+                      },
+                      opacity: {
+                        duration: 0.2,
+                      },
+                    }}
+                    className="flex flex-col gap-1 overflow-hidden"
+                  >
+                    {section.items.map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <motion.li
                           key={item.label}
-                          href={item.href || ""}
-                          className={clsx(
-                            "text-sm flex gap-2 items-center px-2 py-1.5 hover:bg-gray-50 dark:hover:bg-zinc-900 rounded flex-1 transition",
-                            {
-                              "bg-gray-50 dark:bg-zinc-900": path === item.href,
-                            },
-                          )}
+                          initial={{
+                            opacity: 0,
+                            y: -5,
+                          }}
+                          animate={{
+                            opacity: 1,
+                            y: 0,
+                          }}
+                          transition={{
+                            duration: 0.2,
+                          }}
+                          className="relative flex items-center group"
                         >
-                          <item.icon size={18} />
-                          {item.label}
-                        </Link>
-                      )}
-                      <span className="absolute right-2 text-xs text-zinc-400 font-light opacity-0 group-hover:opacity-100">
-                        {item.shortcut}
-                      </span>
-                    </li>
-                  );
-                })}
-              </ul>
+                          {item.label === "New Folder" ? (
+                            <CreateNewFolder />
+                          ) : (
+                            <Link
+                              href={item.href || "#"}
+                              className={clsx(
+                                "text-sm flex gap-2 items-center px-2 py-1.5 hover:bg-gray-50 dark:hover:bg-zinc-900 rounded flex-1 transition",
+                                {
+                                  "bg-gray-50 dark:bg-zinc-900":
+                                    path === item.href,
+                                },
+                              )}
+                            >
+                              <Icon size={18} />
+                              {item.label}
+                            </Link>
+                          )}
+                          {/* Keyboard Shortcut */}
+                          <span className="absolute right-2 text-xs text-zinc-400 font-light opacity-0 group-hover:opacity-100 pointer-events-none">
+                            {item.shortcut}
+                          </span>
+                        </motion.li>
+                      );
+                    })}
+                  </motion.ul>
+                )}
+              </AnimatePresence>
             </div>
           );
         })}

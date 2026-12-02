@@ -1,0 +1,335 @@
+KODHRA – COMPLETE DEVELOPMENT ROADMAP
+
+PROJECT OVERVIEW
+
+Original requirements: 33 Organized development phases: 9 Main focus:
+stabilize the existing application, build reusable components, complete
+core management features, then expand into public discovery and
+community features.
+
+RECOMMENDED DEVELOPMENT ORDER
+
+1.  Reusable components and UI foundation
+2.  Snippet management
+3.  Folder and notebook management
+4.  Dashboard, pinned, favorites, recycle bin, and drafts
+5.  Public discovery and community
+6.  Import and export
+7.  Settings and public profile
+8.  Landing page and public website
+9.  Authentication, SEO, privacy, and launch readiness
+
+PHASE 1 – CORE UI AND REUSABLE COMPONENTS
+
+[x] Create reusable SnippetCard component.
+[x] Create reusable NotebookCard component.
+[ ] Create reusable FolderCard component. 
+[ ] Create reusable Notification component. 
+[ ] Create reusable CreateFolderDialog component. 
+[ ] Create reusable dropdown menus for snippets, notebooks, and folders. 
+[ ] Create skeleton loader components.
+[ ] Make header profile dropdown items functional. 
+[ ] Add notification functionality.
+
+Component requirements: - Snippet: pin, favorite, edit, delete, and
+move. - Notebook: rename, color, move, and delete. - Folder: pin,
+favorite, color, visibility, and delete. - Notification: read, unread,
+and delete. - Skeleton: match the layout of the actual content.
+
+Use shared components across pages instead of building separate versions
+of the same UI.
+
+PHASE 2 – SNIPPETS MANAGEMENT
+
+[ ] Add date filter to the snippets filter dialog. [ ] Make every filter
+functional. [ ] Implement URL-based filters. [ ] Use toggle switches for
+Boolean filters. [ ] Add pin option to snippet dropdown. [ ] Add
+favorite option to snippet dropdown. [ ] Add skeleton loading UI to
+snippets page. [ ] Show folder names instead of folder IDs in selection
+fields. [ ] Improve the code editor UI and functionality. [ ] Add
+fullscreen code editor functionality.
+
+Recommended URL filter examples: - /snippets?language=javascript -
+/snippets?language=javascript&isPinned=true -
+/snippets?from=2026-11-01&to=2026-11-28 -
+/snippets?isFavorite=true&language=react
+
+Filter requirements: - Search query - Programming language - Date
+range - Folder - Notebook - Pinned status - Favorite status - Visibility
+
+Refreshing the page should preserve filters. Browser back and forward
+should restore previous filter states. Use URLSearchParams to manage
+query parameters.
+
+PHASE 3 – FOLDER AND NOTEBOOK MANAGEMENT
+
+FOLDER MANAGEMENT [ ] Add pin option to folder dropdown. [ ] Add
+favorite option to folder dropdown. [ ] Do not show child folders
+directly on the main folder page. [ ] Use filled folder icons instead of
+outline icons. [ ] Replace the New Folder button with the Shadcn Button
+component. [ ] Build a reusable folder component. [ ] Create an advanced
+Create Folder dialog. [ ] Add folder visibility options. [ ] Add folder
+color options. [ ] Add other useful folder management options.
+
+NOTEBOOK MANAGEMENT [ ] Add move option for notebooks. [ ] Add color
+customization. [ ] Add rename notebook title option to dropdown. [ ] Add
+dropdown button to notebook component. [ ] Create a reusable notebook
+component. [ ] Add notebook visibility options.
+
+Suggested folder visibility: - Private: only the owner can access. -
+Public: anyone can view. - Unlisted: accessible through a direct link.
+
+Suggested folder fields: - Name - Description - Parent folder -
+Visibility - Color
+
+PHASE 4 – DASHBOARD, PINNED, FAVORITES, RECYCLE BIN, AND DRAFTS
+
+DASHBOARD [ ] Use the reusable Snippet component on the dashboard. [ ]
+Maintain consistent snippet layouts. [ ] Improve dashboard content
+organization.
+
+PINNED PAGE [ ] Remove unnecessary cards. [ ] Reduce excessive padding.
+[ ] Use reusable snippet, notebook, and folder components. [ ] Improve
+the tab component. [ ] Make tabs functional and consistent.
+
+FAVORITES PAGE [ ] Follow the same design structure as the Pinned page.
+[ ] Remove unnecessary cards. [ ] Reuse snippet, notebook, and folder
+components. [ ] Improve tab functionality.
+
+RECYCLE BIN [ ] Make its UI consistent with other pages. [ ] Remove
+icons from the header. [ ] Remove unnecessary cards. [ ] Use individual
+components for snippets, notebooks, and folders. [ ] Add appropriate
+deleted-item actions.
+
+DRAFTS [ ] Create a Draft page. [ ] Display saved drafts. [ ] Add draft
+editing. [ ] Add draft deletion. [ ] Support publishing or converting
+drafts into snippets/notebooks where appropriate.
+
+PHASE 5 – PUBLIC DISCOVERY AND COMMUNITY
+
+UNIVERSAL SNIPPET SEARCH [ ] Create a publicly accessible search page. [
+] Search public snippets. [ ] Search by programming language. [ ] Search
+by author. [ ] Search by tags. [ ] Search by popularity. [ ] Display
+public snippet details. [ ] Add pagination.
+
+Suggested URLs: - /explore - /explore?q=react -
+/explore?language=javascript
+
+COMMUNITY FEED [ ] Create an Instagram-like developer feed. [ ] Display
+public snippets in the feed. [ ] Allow users to like snippets. [ ] Allow
+users to comment on snippets. [ ] Show author profiles. [ ] Add
+follow/unfollow functionality. [ ] Display like and comment counts. [ ]
+Allow sharing snippets. [ ] Add reporting for inappropriate content.
+
+Build community features after public snippet visibility and permissions
+are stable. Require login for liking, commenting, and following. Public
+viewing can remain accessible without login.
+
+PHASE 6 – IMPORT AND EXPORT
+
+Build this feature manually without AI so the implementation can be used
+as a learning project.
+
+IMPORT [ ] Add drag-and-drop file upload. [ ] Support multiple file
+uploads. [ ] Validate file types. [ ] Validate file sizes. [ ] Preview
+files before importing. [ ] Parse uploaded files. [ ] Support bulk
+snippet creation. [ ] Detect duplicates. [ ] Show import progress. [ ]
+Handle import errors.
+
+EXPORT [ ] Export all snippets. [ ] Export selected snippets. [ ] Filter
+export by programming language. [ ] Filter export by date. [ ] Filter
+export by folder. [ ] Select export format. [ ] Download ZIP files. [ ]
+Export JSON. [ ] Export individual code files.
+
+Suggested folder structure: ImportExport/ components/ FileDropzone.jsx
+ImportPreview.jsx ImportProgress.jsx ExportFilters.jsx ExportFormat.jsx
+utils/ parseFiles.js validateFiles.js generateZip.js exportSnippets.js
+page.jsx
+
+PHASE 7 – SETTINGS AND PROFILE
+
+SETTINGS PAGE Build this page manually to learn global state and
+settings management.
+
+[ ] General settings. [ ] Appearance and themes. [ ] Editor settings. [
+] Default programming language. [ ] Default snippet visibility. [ ]
+Notification preferences. [ ] Privacy settings. [ ] Account settings. [
+] Security settings. [ ] Data management.
+
+Suggested structure: Settings/ components/ SettingsSidebar.jsx
+GeneralSettings.jsx AppearanceSettings.jsx EditorSettings.jsx
+PrivacySettings.jsx NotificationSettings.jsx context/
+SettingsContext.jsx page.jsx
+
+Do not put every setting into one global context. Use local state for
+local UI and global context only for settings that multiple components
+need.
+
+PUBLIC PROFILE [ ] Create public profile page. [ ] Add profile picture.
+[ ] Show username and bio. [ ] Add social links. [ ] Display public
+snippets. [ ] Display public notebooks. [ ] Show followers and
+following. [ ] Add profile customization. [ ] Add profile SEO metadata.
+
+PHASE 8 – LANDING PAGE AND PUBLIC WEBSITE
+
+LANDING PAGE [ ] Create a professional Kodhra landing page. [ ] Add hero
+section. [ ] Introduce the product. [ ] Showcase snippet management. [ ]
+Showcase notebook management. [ ] Showcase folder organization. [ ]
+Showcase developer community. [ ] Showcase import/export. [ ] Add
+screenshots and product previews. [ ] Add feature comparison if useful.
+[ ] Add FAQ. [ ] Add call to action. [ ] Add footer.
+
+ADDITIONAL PUBLIC PAGES [ ] About Kodhra. [ ] Features. [ ] Explore
+snippets. [ ] Public developer profiles. [ ] Pricing page if paid plans
+are introduced. [ ] Contact page.
+
+PHASE 9 – AUTHENTICATION, SEO, PRIVACY, AND LAUNCH
+
+RECOMMENDED PAGE ACCESS
+
+PUBLIC: - Landing page - About page - Features page - Explore snippets -
+Public snippet details - Public profiles - Community feed viewing -
+Login - Register - Privacy Policy - Terms and Conditions - Contact page
+
+PRIVATE – LOGIN REQUIRED: - Dashboard - Snippet management - Folders -
+Notebooks - Drafts - Pinned page - Favorites page - Recycle bin -
+Import/export - Settings - Account management
+
+Require login for community interactions such as liking, commenting, and
+following.
+
+SECURITY REQUIREMENTS [ ] Validate every permission on the server. [ ]
+Do not rely only on hiding UI elements. [ ] Ensure private content
+cannot be accessed by changing a URL. [ ] Check ownership before
+reading, editing, moving, or deleting private resources. [ ] Enforce
+visibility rules in API endpoints and database queries.
+
+SEO FOR PUBLIC PAGES [ ] Dynamic page titles. [ ] Meta descriptions. [ ]
+Open Graph metadata. [ ] Twitter/X cards. [ ] Canonical URLs. [ ]
+Sitemap.xml. [ ] Robots.txt. [ ] Structured data where appropriate. [ ]
+Public snippet indexing. [ ] Public profile indexing. [ ] Noindex for
+private pages.
+
+LEGAL PAGES [ ] Privacy Policy. [ ] Terms and Conditions. [ ] Cookie
+Policy if applicable. [ ] Community Guidelines. [ ] Content reporting
+policy.
+
+Explain clearly: - How shared snippets are used. - What information is
+publicly visible. - Whether content can be indexed by search engines. -
+How user data is stored. - How account deletion works. - How shared
+content can be removed.
+
+Have legal documents reviewed for applicable privacy and data protection
+requirements before launch.
+
+RECOMMENDED APPLICATION NAVIGATION
+
+WORKSPACE – PRIVATE - Dashboard - Snippets - Folders - Notebooks -
+Drafts - Pinned - Favorites - Recycle Bin
+
+DISCOVER – PUBLIC VIEWING - Explore - Community - Public Profiles
+
+TOOLS AND ACCOUNT - Import / Export - Settings - Notifications - Profile
+
+WEBSITE - Home - About - Features - Privacy Policy - Terms and
+Conditions - Contact
+
+RECOMMENDED NEXT.JS PROJECT STRUCTURE
+
+src/ app/ (marketing)/ page.jsx about/ features/
+
+    (auth)/
+      login/
+      register/
+
+    (workspace)/
+      dashboard/
+      snippets/
+      folders/
+      notebooks/
+      drafts/
+      pinned/
+      favorites/
+      recycle-bin/
+      import-export/
+      settings/
+
+    (public)/
+      explore/
+      snippets/[slug]/
+      community/
+      profile/[username]/
+
+    api/
+
+components/ shared/ SnippetCard.jsx NotebookCard.jsx FolderCard.jsx
+Notification.jsx Skeletons/
+
+    snippets/
+    folders/
+    notebooks/
+    editor/
+    layout/
+
+contexts/ SettingsContext.jsx
+
+hooks/ services/ utils/ lib/
+
+IMPORTANT ARCHITECTURAL DECISIONS
+
+1.  Centralize permissions: Every public/private operation must be
+    validated on the server, not just hidden in the UI.
+
+2.  Use reusable components: Snippets, notebooks, and folders should
+    each have a shared component with configurable actions and display
+    modes.
+
+3.  Separate business logic from UI: Keep database operations in
+    services, reusable behavior in hooks, and presentation in
+    components.
+
+4.  Preserve URL filter state: Use query parameters for filters so
+    refresh, browser history, and shareable filtered views work
+    correctly.
+
+5.  Build in dependency order: Complete the reusable components and core
+    management pages before building the social feed or other large
+    public features.
+
+IMMEDIATE IMPLEMENTATION CHECKLIST
+
+PHASE 1 – REUSABLE COMPONENTS [ ] Snippet component [ ] Notebook
+component [ ] Folder component [ ] Notification component [ ] Skeleton
+loaders [ ] Header dropdown
+
+PHASE 2 – SNIPPET MANAGEMENT [ ] URL-based filters [ ] Date filters [ ]
+Boolean toggles [ ] Pin and favorite [ ] Folder name selection [ ]
+Fullscreen editor
+
+PHASE 3 – FOLDER AND NOTEBOOK [ ] Folder actions [ ] Notebook actions [
+] Color customization [ ] Visibility settings [ ] Create folder dialog
+
+PHASE 4 – EXISTING PAGES [ ] Dashboard [ ] Pinned page [ ] Favorites
+page [ ] Recycle bin [ ] Draft page
+
+PHASE 5 – DISCOVERY [ ] Universal search [ ] Public snippet pages [ ]
+Community feed [ ] Likes and comments
+
+PHASE 6 – IMPORT/EXPORT [ ] Bulk import [ ] File parsing [ ] Validation
+[ ] ZIP export [ ] JSON export
+
+PHASE 7 – SETTINGS AND PROFILE [ ] Settings page [ ] Global settings
+management [ ] Public profile
+
+PHASE 8 – PUBLIC WEBSITE [ ] Landing page [ ] About and features [ ]
+Public navigation
+
+PHASE 9 – SECURITY AND LAUNCH [ ] Authentication and authorization [ ]
+SEO [ ] Privacy Policy [ ] Terms and Conditions
+
+FINAL RECOMMENDATION
+
+Complete Phases 1–4 before starting community features. First make the
+existing Kodhra application stable, reusable, secure, and consistent.
+Then expand into public discovery, social features, import/export,
+settings, and the marketing website.

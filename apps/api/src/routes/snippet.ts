@@ -3,11 +3,13 @@ import { authMiddleware } from "../middlewares/authentication.js";
 import {
   deleteSnippetController,
   duplicateSnippetController,
+  favSnippetController,
   filterSnippetController,
   getAllSnippetsController,
   getSnippetsController,
   getSnippetVersionsController,
   moveSnippetController,
+  pinSnippetController,
   saveSnippetController,
   searchSnippetController,
   updateSnippetController,
@@ -24,4 +26,6 @@ snippetRouter.get("/search-snippet", searchSnippetController);
 snippetRouter.get("/get-snippet-versions/:id", getSnippetVersionsController);
 snippetRouter.post("/filter-snippets", filterSnippetController);
 snippetRouter.post("/move-snippet/:id", moveSnippetController);
+snippetRouter.post("/pin-snippet/:id", pinSnippetController);
+snippetRouter.post("/fav-snippet/:id", favSnippetController);
 export { snippetRouter };

@@ -7,6 +7,7 @@ const db = await connectMongooseDB();
 export const auth = betterAuth({
   database: mongodbAdapter(db),
   emailAndPassword: { enabled: true },
+  
   trustedOrigins: ["http://localhost:3000"],
   socialProviders: {
     github: {

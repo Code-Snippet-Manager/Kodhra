@@ -1,9 +1,8 @@
-import { snippetMenu } from "@/lib/snippet/snippet-menu";
+import { snippetMenu } from "@/lib/context-menus/snippet-menu";
 
 export type Snippets = {
-  version: ReactNode;
-  updatedAt(updatedAt: any): string;
-  version: any;
+  updatedAt: string;
+  version: number;
   _id: string;
   title: string;
   description: string;

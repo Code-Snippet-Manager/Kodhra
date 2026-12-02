@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import { Folder, FolderSchemaType } from "../model/folder.js";
 import { Snippet } from "../model/snippet.js";
+import userSchema from "../model/user.js";
 export const createFolderService = async (
   userId: mongoose.Types.ObjectId,
   props: FolderSchemaType,
@@ -14,7 +15,18 @@ export const createFolderService = async (
 };
 export const getFoldersService = async (userId: string) => {
   try {
-    const getFolders = await Folder.find({ userId }).sort({ createdAt: -1 });
+    const User = Folder.db.models.User || Folder.db.model("User", userSchema, "user");
+    const getFolders = await Folder.find({ userId, isDeleted: false, parentFolderId: null })
+      .populate({
+        path: "userId",
+        model: User,
+        select: "name email image",
+      })
+      .populate({
+        path: "folders",
+        model: Folder,
+      })
+      .sort({ createdAt: -1 });
     return getFolders;
   } catch (error) {
     throw error;
@@ -50,9 +62,13 @@ export const deleteFolderService = async (folderId: string, userId: string) => {
     {
       $set: {
         isDeleted: true,
+        deletedAt: Date.now(),
       },
     },
   );
+  if (deletedFolder.matchedCount === 0) {
+    throw new Error("Folder not found");
+  }
   return deletedFolder;
 };
 
@@ -65,6 +81,29 @@ export const getFolderChildrenFoldersService = async (userId: string, folderId: 
     }).sort({ createdAt: -1 });
     const getSnippets = await Snippet.find({ folder: folderId, author: userId, isDeleted: false });
     return { folders: getFolders, snippets: getSnippets };
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const moveFolderService = async (
+  userId: string,
+  folderId: string,
+  targetFolderId: string,
+) => {
+  try {
+    const session = await mongoose.startSession();
+    session.startTransaction();
+    const movedFolder = await Folder.updateOne(
+      { _id: folderId },
+      { $set: { parentFolderId: targetFolderId } },
+    ).session(session);
+    await Folder.updateOne({ _id: targetFolderId }, { $addToSet: { folders: folderId } }).session(
+      session,
+    );
+    await session.commitTransaction();
+    await session.endSession();
+    return movedFolder;
   } catch (error) {
     throw error;
   }

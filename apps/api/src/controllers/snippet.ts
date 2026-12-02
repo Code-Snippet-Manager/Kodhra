@@ -4,11 +4,13 @@ import { apiResponse } from "../lib/api-response.js";
 import {
   deleteSnippetService,
   duplicateSnippetService,
+  favSnippetService,
   filterSnippetService,
   getAllSnippetsService,
   getSnippetService,
   getSnippetVersionsService,
   moveSnippetService,
+  pinSnippetService,
   saveSnippetService,
   searchSnippetService,
   updateSnippetService,
@@ -149,10 +151,7 @@ export const filterSnippetController = async (req: Request, res: Response) => {
     apiResponse(res, "Internal Server Error", 500, "error");
   }
 };
-export const moveSnippetController = async (
-  req: Request,
-  res: Response,
-) => {
+export const moveSnippetController = async (req: Request, res: Response) => {
   try {
     const userId = res.locals.user.id;
     const snippetId = req.params.id;
@@ -164,35 +163,53 @@ export const moveSnippetController = async (
     if (!folderId || !mongoose.isValidObjectId(folderId)) {
       return apiResponse(res, "Invalid folder ID", 400, "error");
     }
-    const movedSnippet = await moveSnippetService(
-      userId,
-      snippetId as string,
-      folderId,
-    );
+    const movedSnippet = await moveSnippetService(userId, snippetId as string, folderId);
     if (!movedSnippet) {
-      return apiResponse(
-        res,
-        "Snippet or folder not found",
-        404,
-        "error",
-      );
+      return apiResponse(res, "Snippet or folder not found", 404, "error");
     }
-    return apiResponse(
-      res,
-      "Snippet moved successfully",
-      200,
-      "success",
-      movedSnippet,
-    );
+    return apiResponse(res, "Snippet moved successfully", 200, "success", movedSnippet);
   } catch (error) {
-    logger.error(
-      error instanceof Error ? error.message : String(error),
-    );
-    return apiResponse(
-      res,
-      "Internal Server Error",
-      500,
-      "error",
-    );
+    logger.error(error instanceof Error ? error.message : String(error));
+    return apiResponse(res, "Internal Server Error", 500, "error");
   }
 };
+
+export const pinSnippetController = async (req: Request, res: Response) => {
+  try {
+    const userId = res.locals.user.id;
+    const snippetId = req.params.id;
+    const pinnedSnippet = await pinSnippetService(userId, snippetId as string);
+    apiResponse(
+      res,
+      `Snippet ${pinnedSnippet?.isPinned ? "unpinned" : "pinned"} Successfully`,
+      200,
+      "success",
+      pinnedSnippet,
+    );
+  } catch (error) {
+    if (error instanceof Error) {
+      logger.error(error.message);
+    }
+    apiResponse(res, "Internal Server Error", 500, "error");
+  }
+};
+
+export const favSnippetController = async (req: Request, res: Response) => {
+  try {
+    const userId = res.locals.user.id;
+    const snippetId = req.params.id;
+    const favSnippet = await favSnippetService(userId, snippetId as string);
+    apiResponse(
+      res,
+      `Snippet ${favSnippet?.isFavorite ? "Unfavorite" : "Favorite"} Successfully`,
+      200,
+      "success",
+      favSnippet,
+    );
+  } catch (error) {
+    if (error instanceof Error) {
+      logger.error(error.message);
+    }
+    apiResponse(res, "Internal Server Error", 500, "error");
+  }
+}

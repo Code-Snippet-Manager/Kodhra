@@ -37,8 +37,11 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { FaGithub } from "react-icons/fa";
-import SpeechRecognition, { useSpeechRecognition } from "react-speech-recognition";
+import SpeechRecognition, {
+  useSpeechRecognition,
+} from "react-speech-recognition";
 import { toast } from "@/components/ui/toast";
+import { Kbd } from "@/components/ui/kbd";
 type SearchSnippetType = {
   _id: string;
   title: string;
@@ -71,8 +74,27 @@ export default function AppHeader() {
   const [isLoading, setIsLoading] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const inputBoxRef = useRef<HTMLInputElement | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
   const searchRef = useRef<HTMLFieldSetElement>(null);
+  const handleLogout = async () => {
+    await authClient.signOut();
+  };
+
+  useEffect(() => {
+    if (!inputBoxRef) return;
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "k" && e.ctrlKey) {
+        e.preventDefault();
+        inputBoxRef.current?.focus();
+      }
+      if (e.key === "Escape") {
+        e.preventDefault();
+        searchRef.current?.blur();
+      }
+    });
+  }, []);
+
   useEffect(() => {
     if (listening) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -206,7 +228,10 @@ export default function AppHeader() {
   };
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (searchRef.current && !searchRef.current.contains(event.target as Node)) {
+      if (
+        searchRef.current &&
+        !searchRef.current.contains(event.target as Node)
+      ) {
         setIsSearchOpen(false);
       }
     };
@@ -239,6 +264,7 @@ export default function AppHeader() {
           <Field orientation="horizontal">
             <InputGroup>
               <InputGroupInput
+                ref={inputBoxRef}
                 placeholder="Search snippets..."
                 autoComplete="off"
                 value={searchValue}
@@ -254,7 +280,11 @@ export default function AppHeader() {
               </InputGroupAddon>
               {/* Clear Search */}
               {searchValue && (
-                <InputGroupButton type="button" onClick={handleClearSearch} title="Clear search">
+                <InputGroupButton
+                  type="button"
+                  onClick={handleClearSearch}
+                  title="Clear search"
+                >
                   <X />
                 </InputGroupButton>
               )}
@@ -274,6 +304,9 @@ export default function AppHeader() {
                   </span>
                 )}
               </InputGroupButton>
+              <InputGroupAddon align={"inline-end"}>
+                <Kbd>ctrl+k</Kbd>
+              </InputGroupAddon>
             </InputGroup>
             <Button type="submit" disabled={!searchValue.trim()}>
               {isLoading ? <Loader2 className="animate-spin" /> : <Search />}
@@ -301,14 +334,18 @@ export default function AppHeader() {
                       className="px-2 py-1 rounded-md hover:bg-muted cursor-pointer"
                     >
                       <p className="font-medium text-sm">{item.title}</p>
-                      <p className="text-xs text-muted-foreground mt-1">{item.language}</p>
+                      <p className="text-xs text-muted-foreground mt-1">
+                        {item.language}
+                      </p>
                     </li>
                   ))}
                 </ul>
               )}
               {/* Empty State */}
               {!isLoading && searchResult.length === 0 && (
-                <p className="text-center text-sm text-muted-foreground py-4">No snippets found.</p>
+                <p className="text-center text-sm text-muted-foreground py-4">
+                  No snippets found.
+                </p>
               )}
             </CardContent>
           </Card>
@@ -325,8 +362,12 @@ export default function AppHeader() {
             render={
               <Button variant="ghost" className="w-10 h-10 rounded-full">
                 <Avatar>
-                  {session?.user?.image && <AvatarImage src={session.user.image} alt="Profile" />}
-                  <AvatarFallback>{session?.user?.name?.charAt(0) || "U"}</AvatarFallback>
+                  {session?.user?.image && (
+                    <AvatarImage src={session.user.image} alt="Profile" />
+                  )}
+                  <AvatarFallback>
+                    {session?.user?.name?.charAt(0) || "U"}
+                  </AvatarFallback>
                 </Avatar>
               </Button>
             }
@@ -373,7 +414,10 @@ export default function AppHeader() {
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
               <DropdownMenuItem>
-                <Link href="/dashboard" className="flex items-center gap-2 cursor-pointer w-full">
+                <Link
+                  href="/dashboard"
+                  className="flex items-center gap-2 cursor-pointer w-full"
+                >
                   <LayoutDashboard size={16} />
                   Dashboard
                 </Link>
@@ -392,7 +436,7 @@ export default function AppHeader() {
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem
-              onSelect={() => authClient.signOut()}
+              onClick={handleLogout}
               className="text-red-600 focus:text-red-600 cursor-pointer"
             >
               <LogOut size={16} />

@@ -7,6 +7,8 @@ export const authClient = createAuthClient({
     oneTapClient({
       clientId: process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID!,
       autoSelect: false,
+      cancelOnTapOutside: true,
+      context: "signin",
     }),
   ],
 });

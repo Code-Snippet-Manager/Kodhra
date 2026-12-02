@@ -7,6 +7,7 @@ import {
   deleteFolderService,
   getFolderChildrenFoldersService,
   getFoldersService,
+  moveFolderService,
   updateFolderService,
 } from "../services/folders.js";
 
@@ -92,6 +93,21 @@ export const getFolderChildrenFoldersController = async (req: Request, res: Resp
     const folderId = req.params.id;
     const folders = await getFolderChildrenFoldersService(userId, folderId as string);
     apiResponse(res, "Folders fetched successfully", 200, "success", folders);
+  } catch (error) {
+    if (error instanceof Error) {
+      logger.error(error.message);
+    }
+    apiResponse(res, "Internal Server Error", 500, "error");
+  }
+};
+
+export const moveFolderController = async (req: Request, res: Response) => {
+  try {
+    const userId = res.locals.user.id;
+    const folderId = req.params.id;
+    const { parentFolderId } = req.body;
+    const folder = await moveFolderService(userId, folderId as string, parentFolderId as string);
+    apiResponse(res, "Folder moved successfully", 200, "success", folder);
   } catch (error) {
     if (error instanceof Error) {
       logger.error(error.message);

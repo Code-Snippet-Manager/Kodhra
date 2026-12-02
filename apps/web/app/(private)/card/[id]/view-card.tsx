@@ -245,7 +245,6 @@ export default function ViewCard() {
     const editorHeight = Math.min(Math.max(lineCount * 20 + 24, 120), 600);
     return (
         <div className="max-w-6xl mx-auto p-4 md:p-6 space-y-6">
-            {/* Breadcrumb */}
             <Breadcrumb>
                 <BreadcrumbList>
                     <BreadcrumbItem>
@@ -259,7 +258,6 @@ export default function ViewCard() {
                     </BreadcrumbItem>
                 </BreadcrumbList>
             </Breadcrumb>
-            {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                 <div className="min-w-0 space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
@@ -293,14 +291,13 @@ export default function ViewCard() {
                             )}
                         </Badge>
                     </div>
-                    <h1 className="text-2xl md:text-3xl font-bold capitalize break-words">
+                    <h1 className="text-2xl md:text-3xl font-bold capitalize wrap-break-word">
                         {snippet.title}
                     </h1>
                     <p className="text-sm text-muted-foreground">
                         View and manage your saved code snippet.
                     </p>
                 </div>
-                {/* Action buttons */}
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
                     <Button variant="outline" size="sm" onClick={handleCopy}>
                         {copied ? (
@@ -329,14 +326,12 @@ export default function ViewCard() {
                     </Button>
                 </div>
             </div>
-            {/* Download error */}
             {error && (
                 <div className="rounded-md border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">
                     {error}
                 </div>
             )}
             <Separator />
-            {/* Monaco Editor */}
             <section className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
@@ -401,7 +396,6 @@ export default function ViewCard() {
                     />
                 </div>
             </section>
-            {/* Description */}
             {snippet.description && (
                 <section className="space-y-3">
                     <div className="flex items-center gap-2">
@@ -409,13 +403,12 @@ export default function ViewCard() {
                         <h2 className="font-semibold text-sm">Description</h2>
                     </div>
                     <div className="border rounded-xl p-4 md:p-5 bg-card">
-                        <p className="text-sm leading-7 whitespace-pre-wrap break-words text-muted-foreground">
+                        <p className="text-sm leading-7 whitespace-pre-wrap wrap-break-word text-muted-foreground">
                             {snippet.description}
                         </p>
                     </div>
                 </section>
             )}
-            {/* Tags */}
             <section className="space-y-3">
                 <div className="flex items-center gap-2">
                     <Tag className="size-4 text-muted-foreground" />
@@ -441,7 +434,6 @@ export default function ViewCard() {
                 </div>
             </section>
             <Separator />
-            {/* Metadata */}
             <section className="space-y-4">
                 <h2 className="font-semibold text-sm">Snippet Information</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -463,26 +455,21 @@ export default function ViewCard() {
                 </div>
             </section>
             <Separator />
-            {/* Footer */}
             <div className="flex flex-col sm:flex-row justify-between gap-2 text-xs text-muted-foreground">
                 <p>Snippet ID: {snippet._id}</p>
                 <p>Saved in Kodhra</p>
             </div>
-            {/* ===================================== */}
-            {/* PNG EXPORT CARD */}
-            {/* ===================================== */}
             <div
                 aria-hidden="true"
                 className="fixed left-[-10000px] top-0 pointer-events-none"
             >
                 <div
                     ref={exportCardRef}
-                    className="w-[900px] p-10 bg-[#121212] text-white space-y-7"
+                    className="w-225 p-10 bg-[#121212] text-white space-y-7"
                     style={{
                         fontFamily: "Arial, sans-serif",
                     }}
                 >
-                    {/* Export Header */}
                     <div className="flex items-start justify-between gap-5">
                         <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 mb-5">
@@ -493,7 +480,7 @@ export default function ViewCard() {
                                     Kodhra
                                 </span>
                             </div>
-                            <h1 className="text-3xl font-bold break-words">
+                            <h1 className="text-3xl font-bold wrap-break-word">
                                 {snippet.title}
                             </h1>
                             <p className="text-sm text-gray-400 mt-2 capitalize">
@@ -504,9 +491,8 @@ export default function ViewCard() {
                             CODE SNIPPET
                         </div>
                     </div>
-                    {/* Highlighted Code */}
                     <div className="rounded-xl overflow-hidden border border-white/10">
-                        <div className="px-5 py-4 border-b border-white/10 flex items-center gap-2 bg-white/[0.03]">
+                        <div className="px-5 py-4 border-b border-white/10 flex items-center gap-2 bg-white/3">
                             <div className="size-3 rounded-full bg-red-500" />
                             <div className="size-3 rounded-full bg-yellow-500" />
                             <div className="size-3 rounded-full bg-green-500" />
@@ -515,22 +501,20 @@ export default function ViewCard() {
                             </span>
                         </div>
                         <div
-                            className="overflow-hidden text-sm [&_.shiki]:!m-0 [&_.shiki]:!p-6 [&_.shiki]:!bg-[#121212] [&_.shiki_code]:!font-mono [&_.shiki_code]:!text-[13px] [&_.shiki_code]:!leading-6 [&_.shiki_code]:!whitespace-pre-wrap [&_.shiki_code]:!break-words"
+                            className="overflow-hidden text-sm [&_.shiki]:m-0! [&_.shiki]:p-6! [&_.shiki]:bg-[#121212]! [&_.shiki_code]:font-mono! [&_.shiki_code]:text-[13px]! [&_.shiki_code]:leading-6! [&_.shiki_code]:whitespace-pre-wrap! [&_.shiki_code]:wrap-break-word!"
                             dangerouslySetInnerHTML={{
                                 __html: highlightedCode,
                             }}
                         />
                     </div>
-                    {/* Description */}
                     {snippet.description && (
                         <div className="space-y-3">
                             <h2 className="text-lg font-bold">Description</h2>
-                            <p className="text-sm text-gray-300 leading-7 whitespace-pre-wrap break-words">
+                            <p className="text-sm text-gray-300 leading-7 whitespace-pre-wrap wrap-break-word">
                                 {snippet.description}
                             </p>
                         </div>
                     )}
-                    {/* Tags */}
                     {snippet.tags?.length > 0 && (
                         <div className="space-y-3">
                             <h2 className="text-lg font-bold">Tags</h2>
@@ -546,7 +530,6 @@ export default function ViewCard() {
                             </div>
                         </div>
                     )}
-                    {/* Footer */}
                     <div className="border-t border-white/10 pt-5 flex justify-between items-center">
                         <div>
                             <p className="text-sm font-bold">

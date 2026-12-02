@@ -1,27 +1,25 @@
 "use client";
-
 import { useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
-
-export default function GoogleLogin() {
-  const buttonRef = useRef<HTMLDivElement>(null);
-
+export default function GoogleOneTap() {
+  const router = useRouter();
+  const initialized = useRef(false);
+  const { data: session, isPending } = authClient.useSession();
   useEffect(() => {
-    if (!buttonRef.current) return;
-
-     authClient.oneTap({
-      button: {
-        container: buttonRef.current,
-        config: {
-          theme: "outline",
-          size: "large",
-          type: "standard",
-          text: "continue_with",
+    if (isPending || session || initialized.current) return;
+    initialized.current = true;
+    authClient.oneTap({
+      callbackURL: "/dashboard",
+      fetchOptions: {
+        onSuccess: () => {
+          router.replace("/dashboard");
         },
       },
-      callbackURL: "/dashboard",
+      onPromptNotification: (notification) => {
+        console.log("Google One Tap notification:", notification);
+      },
     });
-  }, []);
-
-  return <div ref={buttonRef} />;
+  }, [isPending, session, router]);
+  return null;
 }

@@ -1,7 +1,6 @@
-import React from 'react'
-
+import PinPage from './pin'
 export default function Page() {
   return (
-    <div>Page</div>
+    <PinPage/>
   )
 }

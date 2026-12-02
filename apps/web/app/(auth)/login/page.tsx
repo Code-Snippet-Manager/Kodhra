@@ -7,6 +7,7 @@ import { Separator } from "@/components/ui/separator";
 import { authClient } from "@/lib/auth-client";
 import { Eye, EyeOff, Info, LockKeyhole, Mail } from "lucide-react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { useState } from "react";
 import { FaGithub, FaGooglePlusG } from "react-icons/fa";
 export default function Login() {
@@ -24,8 +25,7 @@ export default function Login() {
     });
     if (error) return setError(error?.message ?? "Error Logging In. Try Again.");
     if (!data) return setError("Error Logging In. Try Again.");
-    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-    window.location.href = "/dashboard";
+    redirect("/dashboard");
   };
   return (
     <main className="min-h-screen flex items-center justify-center px-4 py-10">
