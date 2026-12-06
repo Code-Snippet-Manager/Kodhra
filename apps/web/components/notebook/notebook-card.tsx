@@ -7,7 +7,7 @@ import {
     ContextMenuGroup,
     ContextMenuItem,
     ContextMenuLabel,
-    ContextMenuTrigger,
+    ContextMenuTrigger
 } from "@/components/ui/context-menu";
 import {
     DropdownMenu,
@@ -15,10 +15,10 @@ import {
     DropdownMenuGroup,
     DropdownMenuItem,
     DropdownMenuLabel,
-    DropdownMenuSeparator,
     DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu";
 import { toast } from "@/components/ui/toast";
+import { fetchData } from "@/lib/fetch";
 import DOMPurify from "dompurify";
 import {
     Edit,
@@ -27,10 +27,11 @@ import {
     Pin,
     Star,
     Trash,
+    type LucideIcon,
 } from "lucide-react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-interface NotebookType {
+import { useState } from "react";
+export interface NotebookType {
     _id: string;
     title: string;
     content: string;
@@ -45,26 +46,35 @@ interface NotebookType {
     color?: string;
     __v: number;
 }
+export interface NotebookCustomMenuItem {
+    label: string;
+    icon?: LucideIcon;
+    onClick: (notebook: NotebookType) => void;
+    disabled?: boolean;
+    variant?: "default" | "destructive";
+}
+interface NotebookCardProps {
+    notebook: NotebookType;
+    refreshNotebook: () => Promise<void>;
+    customMenuItems?: NotebookCustomMenuItem[];
+}
 export default function NotebookCard({
     notebook,
     refreshNotebook,
-}: {
-    notebook: NotebookType;
-    refreshNotebook: () => Promise<void>;
-}) {
+    customMenuItems = [],
+}: NotebookCardProps) {
     const router = useRouter();
+    const [isLoading, setIsLoading] = useState(false);
+    const isPinned = notebook.isPinned === true || notebook.isPinned === "true";
+    const isFav = notebook.isFav === true || notebook.isFav === "true";
+    // Delete notebook
     const handleDelete = async (id: string) => {
         try {
-            const res = await fetch(
-                `${process.env.NEXT_PUBLIC_API_URL}/api/delete-notebook/${id}`,
-                {
-                    method: "POST",
-                    credentials: "include",
-                },
-            );
-            if (!res.ok) {
-                throw new Error("Delete failed");
-            }
+            await fetchData({
+                url: `delete-notebook/${id}`,
+                method: "POST",
+                setLoading: setIsLoading,
+            });
             toast.add({
                 title: "Notebook deleted successfully",
                 description: "Your notebook has been deleted.",
@@ -72,102 +82,115 @@ export default function NotebookCard({
             });
             await refreshNotebook();
         } catch (error) {
-            if (error instanceof Error) {
-                toast.add({
-                    title: "Failed to delete notebook",
-                    description: error.message,
-                    type: "error",
-                });
-                return;
-            } else {
-                toast.add({
-                    title: "Failed to delete notebook",
-                    description: "Please try again.",
-                    type: "error",
-                });
-                return;
-            }
-        }
-    };
-    const handleEdit = (id: string) => {
-        router.push(`/notebook/edit/${id}`);
-    };
-    const handlePin = async (id: string) => {
-        try {
-            const res = await fetch(
-                `${process.env.NEXT_PUBLIC_API_URL}/api/pin-notebook/${id}`,
-                { method: "POST", credentials: "include" },
-            );
-            if (!res.ok) {
-                throw new Error("Error to pin notebook");
-            }
-            const { data } = await res.json();
             toast.add({
-                title: `Notebook ${data.isPinned ? "pinned" : "unpinned"} successfully`,
-                description: "Your notebook has been updated successfully.",
-                type: "success",
-            });
-            await refreshNotebook();
-        } catch (error) {
-            if (error instanceof Error) {
-                toast.add({
-                    title: "Error",
-                    description: error.message,
-                    type: "error",
-                });
-                return;
-            } else {
-                toast.add({
-                    title: "Error",
-                    description: "Internal Server Error, Please try Again.",
-                    type: "error",
-                });
-            }
-        }
-    };
-    const handleFav = async (id: string) => {
-        try {
-            const res = await fetch(
-                `${process.env.NEXT_PUBLIC_API_URL}/api/fav-notebook/${id}`,
-                { method: "POST", credentials: "include" },
-            );
-            if (!res.ok) {
-                throw new Error("Error to Favorited notebook");
-            }
-            const { data } = await res.json();
-            toast.add({
-                title: `Notebook ${data.isFavorite ? "Favorited" : "Unfavorited"} successfully`,
-                description: "Your notebook has been updated successfully.",
-                type: "success",
-            });
-            await refreshNotebook();
-        } catch (error) {
-            if (error instanceof Error) {
-                toast.add({
-                    title: "Error",
-                    description: error.message,
-                    type: "error",
-                });
-                return;
-            }
-            toast.add({
-                title: "Error",
-                description: "Internal Server Error, Please try Again.",
+                title: "Failed to delete notebook",
+                description:
+                    error instanceof Error
+                        ? error.message
+                        : "Please try again.",
                 type: "error",
             });
         }
     };
+    // Edit notebook
+    const handleEdit = (id: string) => {
+        router.push(`/notebook/edit/${id}`);
+    };
+    // Pin / Unpin
+    const handlePin = async (id: string) => {
+        try {
+            const { data } = await fetchData({
+                url: `pin-notebook/${id}`,
+                method: "POST",
+                setLoading: setIsLoading,
+            });
+            const result = data as { isPinned: boolean };
+            toast.add({
+                title: `Notebook ${result.isPinned ? "pinned" : "unpinned"} successfully`,
+                description: "Your notebook has been updated successfully.",
+                type: "success",
+            });
+            await refreshNotebook();
+        } catch (error) {
+            toast.add({
+                title: "Error",
+                description:
+                    error instanceof Error
+                        ? error.message
+                        : "Internal Server Error, Please try again.",
+                type: "error",
+            });
+        }
+    };
+    // Favorite / Unfavorite
+    const handleFav = async (id: string) => {
+        try {
+            const { data } = await fetchData({
+                url: `fav-notebook/${id}`,
+                method: "POST",
+                setLoading: setIsLoading,
+            });
+            const result = data as { isFavorite: boolean };
+            toast.add({
+                title: `Notebook ${result.isFavorite ? "Favorited" : "Unfavorited"} successfully`,
+                description: "Your notebook has been updated successfully.",
+                type: "success",
+            });
+            await refreshNotebook();
+        } catch (error) {
+            toast.add({
+                title: "Error",
+                description:
+                    error instanceof Error
+                        ? error.message
+                        : "Internal Server Error, Please try again.",
+                type: "error",
+            });
+        }
+    };
+    // Shared menu configuration
+    const menuItems = [
+        {
+            label: "Open",
+            icon: ExternalLink,
+            onClick: () => router.push(`/notebook/${notebook._id}`),
+        },
+        {
+            label: "Edit Notebook",
+            icon: Edit,
+            onClick: () => handleEdit(notebook._id),
+        },
+        {
+            label: isPinned ? "Unpin Notebook" : "Pin Notebook",
+            icon: Pin,
+            onClick: () => handlePin(notebook._id),
+            disabled: isLoading,
+        },
+        {
+            label: isFav ? "Unfavorite Notebook" : "Favorite Notebook",
+            icon: Star,
+            onClick: () => handleFav(notebook._id),
+            disabled: isLoading,
+        },
+        {
+            label: "Delete",
+            icon: Trash,
+            onClick: () => handleDelete(notebook._id),
+            disabled: isLoading,
+            variant: "destructive" as const,
+        },
+    ];
     return (
         <ContextMenu>
             <ContextMenuTrigger>
                 <Card
                     className="mb-4 mt-0"
-                    style={{ background: notebook?.color ?? "#fff" }}
+                    style={{ background: notebook.color ?? "" }}
                 >
                     <CardContent>
-                        {/* header */}
+                        {/* Header */}
                         <div className="flex items-center justify-between">
-                            <p className="text-xs text-muted-foreground truncate">
+                            <p className="truncate text-xs text-muted-foreground">
                                 {notebook.title}
                             </p>
                             <DropdownMenu>
@@ -176,150 +199,126 @@ export default function NotebookCard({
                                         <Button
                                             variant="ghost"
                                             size="icon"
-                                            className={"ml-2"}
+                                            className="ml-2"
                                         >
                                             <MoreVertical />
                                         </Button>
                                     }
                                 />
-                                <DropdownMenuContent className={"w-fit"}>
+                                <DropdownMenuContent className="w-52">
                                     <DropdownMenuGroup>
                                         <DropdownMenuLabel>
                                             Actions
                                         </DropdownMenuLabel>
-                                        <DropdownMenuItem
-                                            onClick={() =>
-                                                router.push(
-                                                    `/notebook/${notebook._id}`,
-                                                )
-                                            }
-                                        >
-                                            <ExternalLink />
-                                            Open
-                                        </DropdownMenuItem>
-                                        <DropdownMenuItem
-                                            onClick={() =>
-                                                handleEdit(notebook._id)
-                                            }
-                                        >
-                                            <Edit />
-                                            Edit Notebook
-                                        </DropdownMenuItem>
-                                        <DropdownMenuItem
-                                            onClick={() =>
-                                                handlePin(notebook._id)
-                                            }
-                                        >
-                                            <Pin />
-                                            {notebook.isPinned === "true"
-                                                ? "Unpin Notebook"
-                                                : "Pin Notebook"}
-                                        </DropdownMenuItem>
-                                        <DropdownMenuItem
-                                            onClick={() =>
-                                                handleFav(notebook._id)
-                                            }
-                                        >
-                                            <Star />
-                                            {notebook.isFav === "true"
-                                                ? "Unfavorite Notebook"
-                                                : "Favorite Notebook"}
-                                        </DropdownMenuItem>
-                                        <DropdownMenuSeparator />
-                                        <DropdownMenuItem
-                                            variant="destructive"
-                                            onClick={() =>
-                                                handleDelete(notebook._id)
-                                            }
-                                        >
-                                            <Trash />
-                                            Delete
-                                        </DropdownMenuItem>
+                                        {customMenuItems?.length > 0
+                                            ? customMenuItems.map(
+                                                  (item, index) => {
+                                                      const Icon = item.icon;
+                                                      return (
+                                                          <DropdownMenuItem
+                                                              key={`${item.label}-${index}`}
+                                                              disabled={
+                                                                  item.disabled
+                                                              }
+                                                              variant={
+                                                                  item.variant
+                                                              }
+                                                              onClick={() =>
+                                                                  item.onClick(
+                                                                      notebook,
+                                                                  )
+                                                              }
+                                                          >
+                                                              {Icon && <Icon />}
+                                                              {item.label}
+                                                          </DropdownMenuItem>
+                                                      );
+                                                  },
+                                              )
+                                            : menuItems.map((item, index) => {
+                                                  const Icon = item.icon;
+                                                  return (
+                                                      <DropdownMenuItem
+                                                          key={`${item.label}-${index}`}
+                                                          disabled={
+                                                              item.disabled
+                                                          }
+                                                          variant={item.variant}
+                                                          onClick={item.onClick}
+                                                      >
+                                                          {Icon && <Icon />}
+                                                          {item.label}
+                                                      </DropdownMenuItem>
+                                                  );
+                                              })}
                                     </DropdownMenuGroup>
                                 </DropdownMenuContent>
                             </DropdownMenu>
                         </div>
-                        {/* content preview */}
+                        {/* Content Preview */}
                         <div
                             className="py-3 leading-relaxed font-medium max-h-60 overflow-hidden"
                             dangerouslySetInnerHTML={{
                                 __html: DOMPurify.sanitize(notebook.content),
                             }}
                         />
-                        {/* actions */}
+                        {/* Quick Actions */}
                         <div className="flex justify-end gap-3">
                             <Button
                                 variant="ghost"
                                 size="icon"
-                                onClick={async () =>
-                                    await handlePin(notebook._id)
-                                }
+                                disabled={isLoading}
+                                onClick={() => handlePin(notebook._id)}
                             >
                                 <Pin
-                                    className={
-                                        notebook.isPinned ? "fill-current" : ""
-                                    }
+                                    className={isPinned ? "fill-current" : ""}
                                 />
                             </Button>
                             <Button
                                 variant="ghost"
                                 size="icon"
-                                onClick={async () =>
-                                    await handleFav(notebook._id)
-                                }
+                                disabled={isLoading}
+                                onClick={() => handleFav(notebook._id)}
                             >
-                                <Star
-                                    className={
-                                        notebook.isFav ? "fill-current" : ""
-                                    }
-                                />
+                                <Star className={isFav ? "fill-current" : ""} />
                             </Button>
                         </div>
                     </CardContent>
                 </Card>
             </ContextMenuTrigger>
+            {/* Context Menu */}
             <ContextMenuContent className="w-52">
                 <ContextMenuGroup>
                     <ContextMenuLabel>Actions</ContextMenuLabel>
-                    <ContextMenuItem>
-                        <Link
-                            href={`/notebook/${notebook._id}`}
-                            className="flex cursor-pointer items-center"
-                        >
-                            <ExternalLink className="mr-2 size-4" />
-                            Open
-                        </Link>
-                    </ContextMenuItem>
-                    <ContextMenuItem onClick={() => handleEdit(notebook._id)}>
-                        <Edit />
-                        Edit Notebook
-                    </ContextMenuItem>
-                    <ContextMenuItem onClick={() => handlePin(notebook._id)}>
-                        <Pin className="size-4" />
-                        {notebook.isPinned === "true"
-                            ? "Unpin Notebook"
-                            : "Pin Notebook"}
-                    </ContextMenuItem>
-                    <ContextMenuItem onClick={() => handleFav(notebook._id)}>
-                        <Star className=" size-4" />
-                        {notebook.isFav === "true"
-                            ? "Unfavorite Notebook"
-                            : "Favorite Notebook"}
-                    </ContextMenuItem>
-                </ContextMenuGroup>
-                <ContextMenuGroup>
-                    <ContextMenuGroup>
-                        <ContextMenuLabel>Danger</ContextMenuLabel>
-                        <ContextMenuItem
-                            variant="destructive"
-                            onClick={async () =>
-                                await handleDelete(notebook._id)
-                            }
-                        >
-                            <Trash />
-                            Delete
-                        </ContextMenuItem>
-                    </ContextMenuGroup>
+                    {customMenuItems.length > 0
+                        ? customMenuItems.map((item, index) => {
+                              const Icon = item.icon;
+                              return (
+                                  <ContextMenuItem
+                                      key={`${item.label}-${index}`}
+                                      disabled={item.disabled}
+                                      variant={item.variant}
+                                      onClick={() => item.onClick(notebook)}
+                                  >
+                                      {Icon && <Icon />}
+                                      {item.label}
+                                  </ContextMenuItem>
+                              );
+                          })
+                        : menuItems.map((item, index) => {
+                              const Icon = item.icon;
+                              return (
+                                  <ContextMenuItem
+                                      key={`${item.label}-${index}`}
+                                      disabled={item.disabled}
+                                      variant={item.variant}
+                                      onClick={item.onClick}
+                                  >
+                                      {Icon && <Icon />}
+                                      {item.label}
+                                  </ContextMenuItem>
+                              );
+                          })}
                 </ContextMenuGroup>
             </ContextMenuContent>
         </ContextMenu>

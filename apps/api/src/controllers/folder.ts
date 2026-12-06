@@ -5,6 +5,7 @@ import { FolderSchemaType } from "../model/folder.js";
 import {
   createFolderService,
   deleteFolderService,
+  getFolderByIdService,
   getFolderChildrenFoldersService,
   getFoldersService,
   moveFolderService,
@@ -111,6 +112,24 @@ export const moveFolderController = async (req: Request, res: Response) => {
   } catch (error) {
     if (error instanceof Error) {
       logger.error(error.message);
+    }
+    apiResponse(res, "Internal Server Error", 500, "error");
+  }
+};
+
+export const getFolderByIdController = async (req: Request, res: Response) => {
+  try {
+    const userId = res.locals.user.id;
+    const folderId = req.params.id;
+    const folder = await getFolderByIdService({
+      userId,
+      id: folderId as string,
+    });
+    apiResponse(res, "Folder fetched successfully", 200, "success", folder);
+  } catch (error) {
+    if (error instanceof Error) {
+      logger.error(error.message);
+      apiResponse(res, error.message, 500, "error");
     }
     apiResponse(res, "Internal Server Error", 500, "error");
   }

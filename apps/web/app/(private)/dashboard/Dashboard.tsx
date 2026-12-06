@@ -41,6 +41,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { authClient } from "@/lib/auth-client";
+import { fetchData as apiFetchData } from "@/lib/fetch";
 import { Folder } from "@/types/folder";
 import { Snippets } from "@/types/snippet";
 import {
@@ -54,6 +55,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   FaDiscord,
   FaFacebook,
@@ -88,7 +90,6 @@ type Counts = {
   getMUPLanguages: LanguageCount[];
 };
 type ReportRange = "7-days" | "1-month" | "3-months";
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
 const chartConfig = {
   count: {
     label: "Snippets",
@@ -108,6 +109,8 @@ export default function DashboardClient() {
   const userId = session?.user?.id;
   const userName = session?.user?.name ?? "Unknown";
   const [counts, setCounts] = useState<Counts | null>(null);
+  const [isOverviewLoading, setIsOverviewLoading] = useState(true);
+  const [isDashboardLoading, setIsDashboardLoading] = useState(true);
   const [dailyReport, setDailyReport] = useState<DailyReportItem[]>([]);
   const [showReportFor, setShowReportFor] = useState<ReportRange>("7-days");
   const [isReportLoading, setIsReportLoading] = useState(false);
@@ -170,15 +173,12 @@ export default function DashboardClient() {
     const controller = new AbortController();
     const getReport = async () => {
       try {
-        const response = await fetch(`${API_URL}/api/get-report`, {
-          credentials: "include",
+        const { data } = await apiFetchData({
+          url: "get-report",
+          setLoading: setIsOverviewLoading,
           signal: controller.signal,
         });
-        if (!response.ok) {
-          throw new Error("Failed to fetch overview report");
-        }
-        const result = await response.json();
-        setCounts(result.data);
+        setCounts(data as Counts);
       } catch (error) {
         if (error instanceof Error && error.name !== "AbortError") {
           console.error("Overview report error:", error);
@@ -213,18 +213,12 @@ export default function DashboardClient() {
           startDate: startDate.toISOString(),
           endDate: endDate.toISOString(),
         });
-        const response = await fetch(
-          `${API_URL}/api/get-daily-wise-report?${params}`,
-          {
-            credentials: "include",
-            signal: controller.signal,
-          },
-        );
-        if (!response.ok) {
-          throw new Error("Failed to fetch daily report");
-        }
-        const result = await response.json();
-        setDailyReport(result.data ?? []);
+        const { data } = await apiFetchData({
+          url: `get-daily-wise-report?${params}`,
+          signal: controller.signal,
+          setLoading: setIsReportLoading,
+        });
+        setDailyReport((data as DailyReportItem[]) ?? []);
       } catch (error) {
         if (error instanceof Error && error.name !== "AbortError") {
           console.error("Daily report error:", error);
@@ -239,28 +233,28 @@ export default function DashboardClient() {
     getDailyWiseReport();
     return () => controller.abort();
   }, [showReportFor, isPending, userId]);
-  const fetchData = async () => {
+  const fetchDashboardData = async (signal?: AbortSignal) => {
+    setIsDashboardLoading(true);
     try {
-      const [folderResponse, snippetResponse] = await Promise.all([
-        fetch(`${API_URL}/api/get-folders`, {
-          credentials: "include",
+      const [folderResult, snippetResult] = await Promise.all([
+        apiFetchData({
+          url: "get-folders",
+          signal,
         }),
-        fetch(`${API_URL}/api/get-snippets`, {
-          credentials: "include",
+        apiFetchData({
+          url: "get-snippets",
+          signal,
         }),
       ]);
-      if (!folderResponse.ok || !snippetResponse.ok) {
-        throw new Error("Failed to fetch dashboard data");
-      }
-      const [folderData, snippetData] = await Promise.all([
-        folderResponse.json(),
-        snippetResponse.json(),
-      ]);
-      setFolderList(folderData.data ?? []);
-      setSnippets(snippetData.data ?? []);
+      setFolderList(folderResult.data as Folder[]);
+      setSnippets(snippetResult.data as Snippets[]);
     } catch (error) {
       if (error instanceof Error && error.name !== "AbortError") {
         console.error("Dashboard data error:", error);
+      }
+    } finally {
+      if (!signal?.aborted) {
+        setIsDashboardLoading(false);
       }
     }
   };
@@ -268,14 +262,27 @@ export default function DashboardClient() {
     if (isPending || !userId) return;
     const controller = new AbortController();
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    fetchData();
+    fetchDashboardData(controller.signal);
     return () => controller.abort();
   }, [isPending, userId]);
-  if (isPending) {
-    return <div className="p-5">Loading dashboard...</div>;
-  }
-  if (!session) {
+  if (!isPending && !session) {
     return null;
+  }
+  if (isPending || isOverviewLoading || isDashboardLoading) {
+    return (
+      <main className="space-y-5 p-5">
+        <div className="space-y-2">
+          <Skeleton className="h-9 w-60" />
+          <Skeleton className="h-4 w-72" />
+        </div>
+        <div className="grid gap-4 sm:grid-cols-3">
+          {Array.from({ length: 3 }, (_, index) => (
+            <Skeleton className="h-28 rounded-xl" key={index} />
+          ))}
+        </div>
+        <Skeleton className="h-80 w-full rounded-xl" />
+      </main>
+    );
   }
   function getSnippetUrl(snippetId: string): string {
     return `${window.location.origin}/card/${snippetId}`;
@@ -668,7 +675,7 @@ export default function DashboardClient() {
         <FolderDialogs
           selectedFolder={selectedFolder as Folder}
           folderList={folderList}
-          refreshFolderList={fetchData}
+          refreshFolderList={fetchDashboardData}
           openRenameFolderDialog={openRenameFolderDialog}
           setOpenRenameFolderDialog={setOpenRenameFolderDialog}
           openChangeFolderColorDialog={openChangeFolderColorDialog}

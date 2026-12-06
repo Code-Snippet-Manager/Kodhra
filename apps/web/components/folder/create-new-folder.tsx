@@ -20,9 +20,10 @@ import {
 } from "@/components/ui/input-group";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
+import { fetchData } from "@/lib/fetch";
 import { clsx } from "cn";
 import { motion } from "motion/react";
-import { FolderPlus, Plus } from "lucide-react";
+import { FolderPlus, Loader2, Plus } from "lucide-react";
 import { useState } from "react";
 const colors = [
     { label: "Red", value: "#EF4444" },
@@ -45,6 +46,7 @@ export default function CreateNewFolder({
     const [color, setColor] = useState<string | null>(null);
     const [folderName, setFolderName] = useState("");
     const [folderDescription, setFolderDescription] = useState("");
+    const [isLoading, setIsLoading] = useState(false);
     const createFolder = async () => {
         if (!folderName.trim()) {
             toast.add({
@@ -55,30 +57,16 @@ export default function CreateNewFolder({
             return;
         }
         try {
-            const res = await fetch(
-                `${process.env.NEXT_PUBLIC_API_URL}/api/create-folder`,
-                {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                    },
-                    body: JSON.stringify({
-                        name: folderName,
-                        description: folderDescription,
-                        color,
-                    }),
-                    credentials: "include",
+            const { message } = await fetchData({
+                url: "create-folder",
+                method: "POST",
+                body: {
+                    name: folderName,
+                    description: folderDescription,
+                    color,
                 },
-            );
-            const { message } = await res.json();
-            if (!res.ok) {
-                toast.add({
-                    title: "Error",
-                    description: message || "Failed to create folder",
-                    type: "error",
-                });
-                return;
-            }
+                setLoading: setIsLoading,
+            });
 
             toast.add({
                 title: "Success",
@@ -219,9 +207,10 @@ export default function CreateNewFolder({
                     </div>
                     <Button
                         onClick={createFolder}
-                        disabled={!folderName.trim()}
+                        disabled={!folderName.trim() || isLoading}
                     >
-                        Create
+                        {isLoading && <Loader2 className="mr-2 size-4 animate-spin" />}
+                        {isLoading ? "Creating..." : "Create"}
                     </Button>
                 </FieldSet>
             </DialogContent>

@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { toast } from "@/components/ui/toast";
+import { fetchData } from "@/lib/fetch";
 import { cn } from "@/lib/utils";
 import StarterKit from "@tiptap/starter-kit";
 import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
@@ -347,19 +348,13 @@ export default function Page() {
     const fetchNotebook = async () => {
       setIsLoading(true);
       try {
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/api/get-notebook/${id}`,
-          {
-            method: "GET",
-            credentials: "include",
-            signal: controller.signal,
-          }
-        );
-        if (!res.ok) {
-          throw new Error("Failed to fetch notebook");
-        }
-        const data = await res.json();
-        const notebook = data.data;
+        const { data } = await fetchData({
+          url: `get-notebook/${id}`,
+          method: "GET",
+          signal: controller.signal,
+          setLoading: setIsLoading,
+        });
+        const notebook = data as { title?: string; content?: string };
         setTitle(notebook.title || "");
         editor.commands.setContent(
           notebook.content || "<p></p>",
@@ -553,20 +548,12 @@ export default function Page() {
         title: title.trim(),
         content: editor.getHTML(),
       };
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/update-notebook/${id}`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(notebookData),
-          credentials: "include",
-        }
-      );
-      if (!res.ok) {
-        throw new Error("Failed to update notebook");
-      }
+      await fetchData({
+        url: `update-notebook/${id}`,
+        method: "POST",
+        body: notebookData,
+        setLoading: setIsSaving,
+      });
       toast.add({
         title: "Notebook Updated Successfully",
         description: "Your notebook has been successfully updated.",

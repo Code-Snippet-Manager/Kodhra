@@ -14,10 +14,11 @@ import { useParams } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import "./style.css";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { fetchData } from "@/lib/fetch";
 import TurndownService from "turndown";
 import { toast } from "@/components/ui/toast";
 import { clsx } from "cn";
-import { Dialog } from "@/components/ui/dialog";
 import ShareDialog from "@/components/ui/ShareDialog";
 
 type TocItem = {
@@ -52,19 +53,17 @@ export default function Page() {
             try {
                 setIsLoading(true);
                 setError("");
-                const res = await fetch(
-                    `${process.env.NEXT_PUBLIC_API_URL}/api/get-notebook/${id}`,
-                    {
-                        method: "GET",
-                        credentials: "include",
-                        signal: controller.signal,
-                    },
-                );
-                if (!res.ok) {
-                    throw new Error("Error fetching notebook.");
-                }
-                const data = await res.json();
-                const notebook = data.data;
+                const { data } = await fetchData({
+                    url: `get-notebook/${id}`,
+                    method: "GET",
+                    signal: controller.signal,
+                    setLoading: setIsLoading,
+                });
+                const notebook = data as {
+                    title?: string;
+                    content?: string;
+                    createdAt?: string;
+                };
                 setTitle(notebook.title || "");
                 setContent(notebook.content || "");
                 setCreatedAt(notebook.createdAt || "");
@@ -175,8 +174,15 @@ export default function Page() {
     };
     if (isLoading) {
         return (
-            <div className="min-h-screen grid place-items-center">
-                Loading notebook...
+            <div className="mx-auto max-w-7xl space-y-6 p-5">
+                <Skeleton className="h-9 w-2/3 max-w-lg" />
+                <Skeleton className="h-4 w-48" />
+                <div className="space-y-4 pt-8">
+                    <Skeleton className="h-5 w-full" />
+                    <Skeleton className="h-5 w-full" />
+                    <Skeleton className="h-5 w-4/5" />
+                    <Skeleton className="h-32 w-full" />
+                </div>
             </div>
         );
     }

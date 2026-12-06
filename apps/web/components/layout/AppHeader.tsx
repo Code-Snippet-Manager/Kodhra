@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/input-group";
 import { Card, CardContent } from "@/components/ui/card";
 import { authClient } from "@/lib/auth-client";
+import { fetchData } from "@/lib/fetch";
 import {
   ArrowLeft,
   Bell,
@@ -42,6 +43,15 @@ import SpeechRecognition, {
 } from "react-speech-recognition";
 import { toast } from "@/components/ui/toast";
 import { Kbd } from "@/components/ui/kbd";
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTrigger,
+} from "@/components/ui/drawer";
+import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
 type SearchSnippetType = {
   _id: string;
   title: string;
@@ -112,19 +122,13 @@ export default function AppHeader() {
     abortControllerRef.current = controller;
     try {
       setIsLoading(true);
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/search-snippet?search=${encodeURIComponent(value)}`,
-        {
-          credentials: "include",
-          signal: controller.signal,
-        },
-      );
-      if (!res.ok) {
-        throw new Error("Failed to fetch search results");
-      }
-      const data = await res.json();
+      const { data } = await fetchData({
+        url: `search-snippet?search=${encodeURIComponent(value)}`,
+        signal: controller.signal,
+        setLoading: setIsLoading,
+      });
       if (!controller.signal.aborted) {
-        setSearchResult(data.data);
+        setSearchResult(data as SearchSnippetType[]);
         setIsSearchOpen(true);
       }
     } catch (error) {
@@ -320,9 +324,10 @@ export default function AppHeader() {
             <CardContent className="p-2">
               {/* Loading */}
               {isLoading && (
-                <div className="flex items-center justify-center gap-2 py-4 text-sm text-muted-foreground">
-                  <Loader2 className="animate-spin size-4" />
-                  Searching...
+                <div className="space-y-3 p-2">
+                  <Skeleton className="h-4 w-2/3" />
+                  <Skeleton className="h-3 w-1/3" />
+                  <Skeleton className="h-4 w-1/2" />
                 </div>
               )}
               {/* Results */}
@@ -353,9 +358,56 @@ export default function AppHeader() {
       </FieldSet>
       {/* Right Actions */}
       <div className="flex items-center gap-3">
-        <Button variant="ghost" className="w-10 h-10 rounded-full">
-          <Bell size={24} />
-        </Button>
+        <Drawer swipeDirection="right">
+          <DrawerTrigger
+            render={
+              <Button variant="ghost" className="w-10 h-10 rounded-full">
+                <Bell size={24} />
+              </Button>
+            }
+          ></DrawerTrigger>
+          <DrawerContent>
+            <DrawerHeader>
+              <span className="flex justify-between items-center">
+                <span className="flex gap-2">
+                  <Bell size={18} /> Notifications
+                </span>
+                <DrawerClose
+                  render={
+                    <Button variant={"ghost"}>
+                      <X /> Close
+                    </Button>
+                  }
+                />
+              </span>
+            </DrawerHeader>
+            <Separator className={"my-3"} />
+            <div className="h-full w-full flex items-center justify-center flex-col text-muted-foreground">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                width="24"
+                height="24"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                className="lucide lucide-trash-off preview-icon"
+              >
+                <path d="M10 11v6" />
+                <path d="M14 17v-3" />
+                <path d="M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-1.576.768" />
+                <path d="M19 6v7.344" />
+                <path d="m2 2 20 20" />
+                <path d="M21 6h-9.344" />
+                <path d="M3 6h3" />
+                <path d="M5 6v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-1" />
+              </svg>
+              <p>No notifications yet.</p>
+            </div>
+          </DrawerContent>
+        </Drawer>
         {/* Profile Dropdown */}
         <DropdownMenu>
           <DropdownMenuTrigger

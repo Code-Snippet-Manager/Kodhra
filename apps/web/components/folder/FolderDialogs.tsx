@@ -14,7 +14,7 @@ import {
 import { toast } from "@/components/ui/toast";
 import { fetchData } from "@/lib/fetch";
 import { Folder } from "@/types/folder";
-import { Copy, FolderInput, Share2, Trash2 } from "lucide-react";
+import { Copy, FolderInput, Loader2, Share2, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 type SelectedFolder = {
@@ -57,6 +57,7 @@ export default function FolderDialogs({
     selectedFolder?.color ?? "#EDAF00",
   );
   const [targetFolderId, setTargetFolderId] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
   const renameFolder = async () => {
     if (!selectedFolder._id || !newFolderName.trim()) return;
     try {
@@ -64,6 +65,7 @@ export default function FolderDialogs({
         url: `update-folder/${selectedFolder._id}`,
         method: "POST",
         body: { name: newFolderName.trim() },
+        setLoading: setIsLoading,
       });
       if (status !== "success") throw new Error(message);
       toast.add({
@@ -93,6 +95,7 @@ export default function FolderDialogs({
         body: {
           color: newFolderColor,
         },
+        setLoading: setIsLoading,
       });
       if (status !== "success") throw new Error(message);
       toast.add({
@@ -121,6 +124,7 @@ export default function FolderDialogs({
         body: {
           parentFolderId: targetFolderId,
         },
+        setLoading: setIsLoading,
       });
       if (status !== "success") throw new Error(message);
 
@@ -148,6 +152,7 @@ export default function FolderDialogs({
       const { message, status } = await fetchData({
         url: `delete-folder/${selectedFolder._id}`,
         method: "POST",
+        setLoading: setIsLoading,
       });
       if (status !== "success") {
         throw new Error(message);
@@ -231,12 +236,14 @@ const getFolderUrl = (id: string) => {
             <Button
               className="w-full"
               disabled={
+                isLoading ||
                 !newFolderName.trim() ||
                 newFolderName.trim() === selectedFolder.name
               }
               onClick={renameFolder}
             >
-              Rename Folder
+              {isLoading && <Loader2 className="mr-2 size-4 animate-spin" />}
+              {isLoading ? "Renaming..." : "Rename Folder"}
             </Button>
           </div>
         </DialogContent>
@@ -276,10 +283,11 @@ const getFolderUrl = (id: string) => {
 
             <Button
               className="w-full"
-              disabled={newFolderColor === selectedFolder.color}
+              disabled={isLoading || newFolderColor === selectedFolder.color}
               onClick={changeFolderColor}
             >
-              Save Color
+              {isLoading && <Loader2 className="mr-2 size-4 animate-spin" />}
+              {isLoading ? "Saving..." : "Save Color"}
             </Button>
           </div>
         </DialogContent>
@@ -325,11 +333,12 @@ const getFolderUrl = (id: string) => {
 
               <Button
                 className="w-full"
-                disabled={!targetFolderId}
+                disabled={isLoading || !targetFolderId}
                 onClick={moveFolder}
               >
                 <FolderInput className="mr-2 h-4 w-4" />
-                Move Folder
+                {isLoading && <Loader2 className="mr-2 size-4 animate-spin" />}
+                {isLoading ? "Moving..." : "Move Folder"}
               </Button>
             </Field>
           </div>
@@ -358,9 +367,9 @@ const getFolderUrl = (id: string) => {
               Cancel
             </Button>
 
-            <Button variant="destructive" onClick={deleteFolder}>
+            <Button variant="destructive" onClick={deleteFolder} disabled={isLoading}>
               <Trash2 className="mr-2 h-4 w-4" />
-              Delete Folder
+              {isLoading ? "Deleting..." : "Delete Folder"}
             </Button>
           </div>
         </DialogContent>

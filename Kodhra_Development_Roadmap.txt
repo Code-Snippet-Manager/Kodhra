@@ -23,10 +23,10 @@ PHASE 1 – CORE UI AND REUSABLE COMPONENTS
 
 [x] Create reusable SnippetCard component.
 [x] Create reusable NotebookCard component.
-[ ] Create reusable FolderCard component. 
-[ ] Create reusable Notification component. 
-[ ] Create reusable CreateFolderDialog component. 
-[ ] Create reusable dropdown menus for snippets, notebooks, and folders. 
+[x] Create reusable FolderCard component. 
+[x] Create reusable Notification component. 
+[x] Create reusable CreateFolderDialog component. 
+[pending] Create reusable dropdown menus for snippets, notebooks, and folders. 
 [ ] Create skeleton loader components.
 [ ] Make header profile dropdown items functional. 
 [ ] Add notification functionality.

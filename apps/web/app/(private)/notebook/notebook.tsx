@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { fetchData } from "@/lib/fetch";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertCircle,
@@ -168,10 +169,8 @@ function EmptyState({
             </Button>
           ) : (
             <Button className="mt-6">
-              <Link href="/notebook/create">
-                <Plus className="mr-2 size-4" />
-                Create Notebook
-              </Link>
+              <Plus className="size-4" />
+              <Link href="/notebook/create">Create Notebook</Link>
             </Button>
           )}
         </CardContent>
@@ -188,20 +187,13 @@ export default function Notebook() {
     try {
       setError("");
       setLoading(true);
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL;
-      if (!apiUrl) {
-        throw new Error("API URL is not configured.");
-      }
-      const res = await fetch(`${apiUrl}/api/get-notebook`, {
-        credentials: "include",
+      const { data } = await fetchData({
+        url: "get-notebook",
+        method: "GET",
+        setLoading,
         cache: "no-store",
         signal,
       });
-      if (!res.ok) {
-        throw new Error("Unable to fetch your notebooks. Please try again.");
-      }
-      const response = await res.json();
-      const data = Array.isArray(response) ? response : response.data;
       if (!Array.isArray(data)) {
         throw new Error("Invalid notebook response from server.");
       }
@@ -274,7 +266,7 @@ export default function Notebook() {
             <RefreshCw className={`size-4 ${loading ? "animate-spin" : ""}`} />
           </Button>
           <Button>
-            <Plus className="mr-2 size-4" />
+            <Plus className="size-4" />
             <Link href="/notebook/create">New Notebook</Link>
           </Button>
         </div>

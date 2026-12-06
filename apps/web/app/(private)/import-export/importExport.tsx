@@ -40,6 +40,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import DraggableButton from "@/components/ui/xyz";
+import { fetchData } from "@/lib/fetch";
 
 type ImportFile = {
   id: string;
@@ -94,7 +95,7 @@ export default function ImportExport() {
   const [files, setFiles] = useState<ImportFile[]>([]);
   const [isDragging, setIsDragging] = useState(false);
   const [isImporting, setIsImporting] = useState(false);
-  const [] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
 
   const [exportLanguage, setExportLanguage] = useState("all");
   const [exportFormat, setExportFormat] = useState("json");
@@ -170,14 +171,11 @@ export default function ImportExport() {
         const formData = new FormData();
         formData.append("file", item.file);
 
-        const response = await fetch(IMPORT_API, {
+        await fetchData({
+          url: IMPORT_API,
           method: "POST",
           body: formData,
         });
-
-        if (!response.ok) {
-          throw new Error("Failed to import file.");
-        }
 
         setFiles((prev) =>
           prev.map((f) =>
@@ -215,13 +213,12 @@ export default function ImportExport() {
       if (dateFrom) params.set("dateFrom", dateFrom);
       if (dateTo) params.set("dateTo", dateTo);
 
-      const response = await fetch(`${EXPORT_API}?${params.toString()}`);
-
-      if (!response.ok) {
-        throw new Error("Export failed.");
-      }
-
-      const blob = await response.blob();
+      const { data } = await fetchData({
+        url: `${EXPORT_API}?${params.toString()}`,
+        responseType: "blob",
+        setLoading: setIsExporting,
+      });
+      const blob = data as Blob;
       const url = URL.createObjectURL(blob);
 
       const link = document.createElement("a");
@@ -729,9 +726,18 @@ export default function ImportExport() {
                 </div>
               </div>
 
-              <Button className="w-full" size="lg" onClick={exportSnippets}>
-                <Download className="mr-2 h-4 w-4" />
-                Export snippets
+              <Button
+                className="w-full"
+                size="lg"
+                onClick={exportSnippets}
+                disabled={isExporting}
+              >
+                {isExporting ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <Download className="mr-2 h-4 w-4" />
+                )}
+                {isExporting ? "Exporting..." : "Export snippets"}
               </Button>
 
               <p className="text-center text-xs text-muted-foreground">

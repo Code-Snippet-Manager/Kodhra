@@ -18,7 +18,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { fetchData } from "@/lib/fetch";
 import Link from "next/link";
 
 type Notebook = {
@@ -93,26 +95,17 @@ export default function FavPage() {
 
             setError("");
 
-            const response = await fetch(
-                `${process.env.NEXT_PUBLIC_API_URL}/api/fav-items`,
-                {
-                    method: "GET",
-                    credentials: "include",
-                },
-            );
-
-            const result = await response.json();
-
-            if (!response.ok) {
-                throw new Error(
-                    result.message || "Failed to fetch favorite items",
-                );
-            }
+            const { data } = await fetchData({
+                url: "fav-items",
+                method: "GET",
+                setLoading: isRefresh ? setRefreshing : setLoading,
+            });
+            const result = data as Partial<FavData>;
 
             setData({
-                notebooks: result.data?.notebooks || [],
-                snippets: result.data?.snippets || [],
-                folders: result.data?.folders || [],
+                notebooks: result.notebooks || [],
+                snippets: result.snippets || [],
+                folders: result.folders || [],
             });
         } catch (err) {
             setError(
@@ -397,17 +390,17 @@ export default function FavPage() {
                     {loading ? (
                         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                             {Array.from({ length: 6 }).map((_, index) => (
-                                <Card key={index} className="animate-pulse">
+                                <Card key={index}>
                                     <CardContent className="space-y-4 p-5">
                                         <div className="flex items-center gap-3">
-                                            <div className="size-10 rounded-lg bg-muted" />
+                                            <Skeleton className="size-10 rounded-lg" />
                                             <div className="flex-1 space-y-2">
-                                                <div className="h-4 w-2/3 rounded bg-muted" />
-                                                <div className="h-3 w-1/3 rounded bg-muted" />
+                                                <Skeleton className="h-4 w-2/3" />
+                                                <Skeleton className="h-3 w-1/3" />
                                             </div>
                                         </div>
-                                        <div className="h-3 w-full rounded bg-muted" />
-                                        <div className="h-3 w-2/3 rounded bg-muted" />
+                                        <Skeleton className="h-3 w-full" />
+                                        <Skeleton className="h-3 w-2/3" />
                                     </CardContent>
                                 </Card>
                             ))}

@@ -19,4 +19,5 @@ export interface Folder {
   deletedAt: null;
   createdAt: string;
   updatedAt: string;
+  path:string
 }

@@ -1,19 +1,19 @@
 "use client";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { SetStateAction, useCallback, useEffect, useMemo, useState } from "react";
 import {
     ArchiveRestore,
     Search,
     Trash2,
     FileCode2,
-    Folder,
+    Folder as FolderIcon,
     BookOpen,
     MoreVertical,
     Calendar,
     Code2,
     Loader2,
-    RefreshCw,
     Inbox,
     AlertCircle,
+    Recycle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -46,6 +46,12 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
+import { fetchData } from "@/lib/fetch";
+import SnippetCard from "@/components/snippets/snippet-card";
+import NotebookCard, { NotebookType } from "@/components/notebook/notebook-card";
+import { Snippets } from "@/types/snippet";
+import FolderCard from "@/components/folder/folder-card";
+import { Folder } from "@/types/folder";
 // Types
 type DeletedItem = {
     _id: string;
@@ -95,32 +101,23 @@ export default function Recyclebin() {
     const [isRefreshing, setIsRefreshing] = useState(false);
     const [error, setError] = useState("");
     const [search, setSearch] = useState("");
-    const [activeTab, setActiveTab] = useState<TabType>("all");
+    const [activeTab, setActiveTab] = useState<TabType>("snippets");
     const [deleteTarget, setDeleteTarget] = useState<DeleteTarget | null>(null);
     const [isDeleting, setIsDeleting] = useState(false);
     // Fetch deleted data
     const getData = useCallback(async () => {
         try {
             setError("");
-            const res = await fetch(
-                `${process.env.NEXT_PUBLIC_API_URL}/api/get-deleted-data`,
-                {
-                    method: "GET",
-                    credentials: "include",
-                },
-            );
-            if (!res.ok) {
-                throw new Error("Unable to fetch deleted data.");
-            }
-            const response = await res.json();
-            console.log(response);
-            if (response.status !== "success") {
-                throw new Error(response.message || "Something went wrong.");
-            }
+            const { data } = await fetchData({
+                url: "get-deleted-data",
+                method: "GET",
+                setLoading: setIsLoading,
+            });
+            const response = data as Partial<RecycleBinData>;
             setData({
-                deletedNotebooks: response.data?.deletedNotebooks ?? [],
-                deletedSnippets: response.data?.deletedSnippets ?? [],
-                deletedFolders: response.data?.deletedFolders ?? [],
+                deletedNotebooks: response.deletedNotebooks ?? [],
+                deletedSnippets: response.deletedSnippets ?? [],
+                deletedFolders: response.deletedFolders ?? [],
             });
         } catch (err) {
             setError(
@@ -182,22 +179,27 @@ export default function Recyclebin() {
         id: string,
         type: "notebook" | "snippet" | "folder",
     ) => {
-        const res = await fetch(
-            `${process.env.NEXT_PUBLIC_API_URL}/api/restore-data/${id}?type=${type}`,
-            {
-                method: "get",
-                credentials: "include",
-            },
-        );
-        if (!res.ok) {
-            throw new Error("Error restoring item.");
-        } else {
+        try {
+            await fetchData({
+                url: `restore-data/${id}?type=${type}`,
+                method: "GET",
+                setLoading: setIsRefreshing,
+            });
             setIsRefreshing(true);
             getData();
             toast.add({
                 title: "Restored",
                 description: "Item restored successfully.",
                 type: "success",
+            });
+        } catch (error) {
+            toast.add({
+                title: "Error",
+                description:
+                    error instanceof Error
+                        ? error.message
+                        : "Error restoring item.",
+                type: "error",
             });
         }
     };
@@ -207,23 +209,17 @@ export default function Recyclebin() {
         if (!deleteTarget) return;
         try {
             setIsDeleting(true);
-            const res = await fetch(
-                `${process.env.NEXT_PUBLIC_API_URL}/api/delete-permanently/${deleteTarget.id}?type=${deleteTarget.type}`,
-                {
-                    method: "get",
-                    credentials: "include",
-                },
-            );
-            if (!res.ok) {
-                throw new Error("Error deleting item.");
-            } else {
-                handleRefresh();
-                toast.add({
-                    title: "Deleted",
-                    description: "Item deleted permanently.",
-                    type: "success",
-                });
-            }
+            await fetchData({
+                url: `delete-permanently/${deleteTarget.id}?type=${deleteTarget.type}`,
+                method: "GET",
+                setLoading: setIsDeleting,
+            });
+            handleRefresh();
+            toast.add({
+                title: "Deleted",
+                description: "Item deleted permanently.",
+                type: "success",
+            });
         } catch (err) {
             toast.add({
                 title: "Error",
@@ -274,7 +270,7 @@ export default function Recyclebin() {
                 </h2>
                 <p className="text-sm text-muted-foreground">{error}</p>
                 <Button onClick={handleRefresh}>
-                    <RefreshCw className="size-4 mr-2" />
+                    <Recycle className="size-4 mr-2" />
                     Try again
                 </Button>
             </div>
@@ -290,7 +286,7 @@ export default function Recyclebin() {
                 ? BookOpen
                 : type === "snippet"
                   ? FileCode2
-                  : Folder;
+                  : FolderIcon;
         return (
             <Card
                 key={item._id}
@@ -423,7 +419,7 @@ export default function Recyclebin() {
                         {isRefreshing ? (
                             <Loader2 className="size-4 mr-2 animate-spin" />
                         ) : (
-                            <RefreshCw className="size-4 mr-2" />
+                            <Recycle className="size-4 mr-2" />
                         )}
                         Refresh
                     </Button>
@@ -466,7 +462,7 @@ export default function Recyclebin() {
                                     {counts.folders}
                                 </p>
                             </div>
-                            <Folder className="size-8 text-muted-foreground" />
+                            <FolderIcon className="size-8 text-muted-foreground" />
                         </CardContent>
                     </Card>
                 </div>
@@ -487,12 +483,6 @@ export default function Recyclebin() {
                     className="space-y-5"
                 >
                     <TabsList className="w-full sm:w-auto grid grid-cols-4 sm:flex">
-                        <TabsTrigger value="all">
-                            All
-                            <span className="ml-1.5 text-xs text-muted-foreground">
-                                {counts.all}
-                            </span>
-                        </TabsTrigger>
                         <TabsTrigger value="notebooks">
                             Notebooks
                             <span className="ml-1.5 text-xs text-muted-foreground">
@@ -512,79 +502,37 @@ export default function Recyclebin() {
                             </span>
                         </TabsTrigger>
                     </TabsList>
-                    {/* All */}
-                    <TabsContent value="all" className="space-y-7">
-                        {counts.all === 0 ? (
-                            renderEmptyState("items")
-                        ) : (
-                            <>
-                                {filteredNotebooks.length > 0 && (
-                                    <section className="space-y-4">
-                                        <h2 className="font-semibold flex items-center gap-2">
-                                            <BookOpen className="size-4" />
-                                            Notebooks
-                                            <Badge variant="secondary">
-                                                {filteredNotebooks.length}
-                                            </Badge>
-                                        </h2>
-                                        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                                            {filteredNotebooks.map((item) =>
-                                                renderItemCard(
-                                                    item,
-                                                    "notebook",
-                                                ),
-                                            )}
-                                        </div>
-                                    </section>
-                                )}
-                                {filteredSnippets.length > 0 && (
-                                    <section className="space-y-4">
-                                        <h2 className="font-semibold flex items-center gap-2">
-                                            <FileCode2 className="size-4" />
-                                            Snippets
-                                            <Badge variant="secondary">
-                                                {filteredSnippets.length}
-                                            </Badge>
-                                        </h2>
-                                        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                                            {filteredSnippets.map((item) =>
-                                                renderItemCard(item, "snippet"),
-                                            )}
-                                        </div>
-                                    </section>
-                                )}
-                                {filteredFolders.length > 0 && (
-                                    <section className="space-y-4">
-                                        <h2 className="font-semibold flex items-center gap-2">
-                                            <Folder className="size-4" />
-                                            Folders
-                                            <Badge variant="secondary">
-                                                {filteredFolders.length}
-                                            </Badge>
-                                        </h2>
-                                        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                                            {filteredFolders.map((item) =>
-                                                renderItemCard(item, "folder"),
-                                            )}
-                                        </div>
-                                    </section>
-                                )}
-                                {filteredNotebooks.length === 0 &&
-                                    filteredSnippets.length === 0 &&
-                                    filteredFolders.length === 0 &&
-                                    renderEmptyState("matching items")}
-                            </>
-                        )}
-                    </TabsContent>
+
                     {/* Notebooks */}
                     <TabsContent value="notebooks">
                         {filteredNotebooks.length === 0 ? (
                             renderEmptyState("notebooks")
                         ) : (
-                            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                                {filteredNotebooks.map((item) =>
-                                    renderItemCard(item, "notebook"),
-                                )}
+                            <div className="columns-3">
+                                {filteredNotebooks.map((item) => (
+                                    <NotebookCard
+                                        notebook={item as NotebookType}
+                                        customMenuItems={[
+                                            {
+                                                label: "Restore",
+                                                icon: Recycle,
+                                                onClick: () => handleRestore(
+                                                    item._id,
+                                                    "notebook"
+                                                ),
+                                                variant: "default",
+                                            },
+                                            {
+                                                label: "Delete Paermanently",
+                                                icon: Trash2,
+                                                onClick: () => setDeleteTarget(item._id as unknown as DeleteTarget),
+                                                variant: "destructive",
+                                            },
+                                        ]}
+                                        key={item._id} refreshNotebook={function (): Promise<void> {
+                                            throw new Error("Function not implemented.");
+                                        } }                                    />
+                                ))}
                             </div>
                         )}
                     </TabsContent>
@@ -593,10 +541,29 @@ export default function Recyclebin() {
                         {filteredSnippets.length === 0 ? (
                             renderEmptyState("snippets")
                         ) : (
-                            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                                {filteredSnippets.map((item) =>
-                                    renderItemCard(item, "snippet"),
-                                )}
+                            <div className="columns-2">
+                                {filteredSnippets.map((item) => (
+                                    <SnippetCard
+                                        item={item as unknown as Snippets}
+                                        key={item._id}
+                                        customSnippetMenu={[
+                                            {
+                                                icon: Recycle,
+                                                onClick: () => handleRestore(
+                                                    item._id,
+                                                    "snippet"
+                                                ),
+                                                label: "Restore",
+                                            },
+                                            {
+                                                icon: Trash2,
+                                                onClick: () => setDeleteTarget(item._id as unknown as DeleteTarget),
+                                                label: "Delete Permanently",
+                                            },
+                                        ]} setSnippets={function (value: SetStateAction<[] | Snippets[]>): void {
+                                            throw new Error("Function not implemented.");
+                                        } }                                    />
+                                ))}
                             </div>
                         )}
                     </TabsContent>
@@ -606,9 +573,31 @@ export default function Recyclebin() {
                             renderEmptyState("folders")
                         ) : (
                             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                                {filteredFolders.map((item) =>
-                                    renderItemCard(item, "folder"),
-                                )}
+                                {filteredFolders.map((item) => (
+                                    <FolderCard
+                                        key={item._id}
+                                        folder={item as unknown as Folder}
+                                        checkboxEnabled={false}
+                                        customMenu={[
+                                            {
+                                                icon: Recycle,
+                                                label: "Restore",
+                                                value: "restore",
+                                                onClick: (folder) => {
+                                                    handleRestore(folder._id as string, "folder");
+                                                },
+                                            },
+                                            {
+                                                icon: Trash2,
+                                                label: "Delete Permanently",
+                                                value: "delete",
+                                                onClick: (folder) => {
+                                                    setDeleteTarget(folder._id as unknown as DeleteTarget);
+                                                },
+                                            }
+                                        ]}
+                                    />
+                                ))}
                             </div>
                         )}
                     </TabsContent>

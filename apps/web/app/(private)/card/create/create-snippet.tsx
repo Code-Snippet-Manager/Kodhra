@@ -25,6 +25,8 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
+import { fetchData } from "@/lib/fetch";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Check,
   Code2,
@@ -98,21 +100,18 @@ export default function CreateSnippet() {
   const [folder, setFolder] = useState<string | undefined>();
   const [title, setTitle] = useState("");
   const [folderList, setFolderList] = useState<FolderType[]>([]);
+  const [isFolderLoading, setIsFolderLoading] = useState(true);
   const [visibility, setVisibility] = useState("public");
   const [isCreating, setIsCreating] = useState(false);
   // Fetch folders
   useEffect(() => {
     const getFolders = async () => {
       try {
-         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/api/get-folders`,
-          { credentials: "include" }
-        );
-        if (!response.ok) {
-          throw new Error("Failed to fetch folders");
-        }
-        const data = await response.json();
-        const folders: FolderType[] = (data.data ?? []).map(
+        const { data } = await fetchData({
+          url: "get-folders",
+          setLoading: setIsFolderLoading,
+        });
+        const folders: FolderType[] = ((data as { name: string; _id: string; color: string }[]) ?? []).map(
           (item: {
             name: string;
             _id: string;
@@ -182,15 +181,10 @@ export default function CreateSnippet() {
     }
     try {
       setIsCreating(true);
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/create-snippet`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          credentials: "include",
-          body: JSON.stringify({
+      await fetchData({
+        url: "create-snippet",
+        method: "POST",
+        body: {
             title,
             language,
             code,
@@ -198,15 +192,9 @@ export default function CreateSnippet() {
             description,
             folder: folder ?? null,
             isPublic: visibility === "public",
-          }),
-        }
-      );
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => null);
-        throw new Error(
-          errorData?.message ?? "Failed to create snippet"
-        );
-      }
+        },
+        setLoading: setIsCreating,
+      });
       toast.add({
         title: "Snippet created",
         description: "Your snippet has been created successfully.",
@@ -227,6 +215,21 @@ export default function CreateSnippet() {
       setIsCreating(false);
     }
   };
+  if (isFolderLoading) {
+    return (
+      <div className="space-y-6 p-6">
+        <Skeleton className="h-9 w-64" />
+        <div className="grid gap-6 lg:grid-cols-[1fr_290px]">
+          <Skeleton className="h-96 w-full" />
+          <div className="space-y-4">
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-24 w-full" />
+            <Skeleton className="h-10 w-full" />
+          </div>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="min-h-full w-full bg-background px-4 py-6 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl space-y-6">

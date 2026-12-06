@@ -33,6 +33,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
+import { fetchData } from "@/lib/fetch";
 import {
     Tabs,
     TabsContent,
@@ -169,25 +170,18 @@ export default function PinPage() {
       setError("");
       setLoading(true);
 
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/pin-items`,
-        {
-          method: "GET",
-          credentials: "include",
-          cache: "no-store",
-        }
-      );
-
-      if (!res.ok) {
-        throw new Error("Unable to load your pinned items.");
-      }
-
-      const result = await res.json();
+      const { data } = await fetchData({
+        url: "pin-items",
+        method: "GET",
+        cache: "no-store",
+        setLoading,
+      });
+      const result = data as Partial<PinData>;
 
       setData({
-        notebooks: result.data?.notebooks ?? [],
-        snippets: result.data?.snippets ?? [],
-        folders: result.data?.folders ?? [],
+        notebooks: result.notebooks ?? [],
+        snippets: result.snippets ?? [],
+        folders: result.folders ?? [],
       });
     } catch (err) {
       setError(

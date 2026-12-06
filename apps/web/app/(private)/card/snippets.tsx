@@ -29,6 +29,8 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
+import { fetchData } from "@/lib/fetch";
 const PAGE_SIZE = 10;
 const INITIAL_FILTERS = {
   language: "all",
@@ -47,6 +49,7 @@ export default function SnippetPage() {
   const [language, setLanguage] = useState<{ count: number; language: string }[]>([]);
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [isLanguageLoading, setIsLanguageLoading] = useState(true);
   const [hasMore, setHasMore] = useState(true);
   const [pageNumber, setPageNumber] = useState(1);
   const [openFilterDialog, setOpenFilterDialog] = useState(false);
@@ -67,21 +70,17 @@ export default function SnippetPage() {
     try {
       setLoading(pageNumber === 1);
       setLoadingMore(pageNumber > 1);
-      const endpoint = isFiltered
-        ? `${process.env.NEXT_PUBLIC_API_URL}/api/filter-snippets?page=${pageNumber}&limit=${PAGE_SIZE}`
-        : `${process.env.NEXT_PUBLIC_API_URL}/api/get-snippets?page=${pageNumber}&limit=${PAGE_SIZE}`;
-      const res = await fetch(endpoint, {
+      const { data } = await fetchData({
+        url: `${isFiltered ? "filter-snippets" : "get-snippets"}?page=${pageNumber}&limit=${PAGE_SIZE}`,
         method: isFiltered ? "POST" : "GET",
-        headers: isFiltered ? { "Content-Type": "application/json" } : undefined,
-        credentials: "include",
-        body: isFiltered ? JSON.stringify(appliedFilters) : undefined,
+        body: isFiltered ? appliedFilters ?? undefined : undefined,
+        setLoading: (nextLoading) => {
+          setLoading(nextLoading && pageNumber === 1);
+          setLoadingMore(nextLoading && pageNumber > 1);
+        },
       });
-      if (!res.ok) {
-        throw new Error("Failed to fetch snippets");
-      }
-      const data = await res.json();
       if (currentRequest !== requestId.current) return;
-      const newSnippets: Snippets[] = data.data ?? [];
+      const newSnippets = (data as Snippets[]) ?? [];
       setSnippets((prev) =>
         pageNumber === 1
           ? newSnippets
@@ -117,16 +116,14 @@ export default function SnippetPage() {
     const controller = new AbortController();
     const getLanguage = async () => {
       try {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/get-report-by-language`, {
+        setIsLanguageLoading(true);
+        const { data } = await fetchData({
+          url: "get-report-by-language",
           method: "GET",
-          credentials: "include",
           signal: controller.signal,
+          setLoading: setIsLanguageLoading,
         });
-        if (!res.ok) {
-          throw new Error("Failed to fetch language report");
-        }
-        const data = await res.json();
-        setLanguage(data.data ?? []);
+        setLanguage((data as { count: number; language: string }[]) ?? []);
       } catch (error) {
         if (!controller.signal.aborted) {
           console.error("Language report error:", error);
@@ -189,7 +186,11 @@ export default function SnippetPage() {
               {snippets.length}
             </Badge>
           </Button>
-          {language.map((item) => (
+          {isLanguageLoading
+            ? Array.from({ length: 4 }, (_, index) => (
+                <Skeleton className="h-9 w-24 shrink-0 rounded-2xl" key={index} />
+              ))
+            : language.map((item) => (
             <Button
               variant={"outline"}
               key={item.language}
@@ -206,7 +207,7 @@ export default function SnippetPage() {
                 {item.count}
               </Badge>
             </Button>
-          ))}
+              ))}
         </div>
         {/* Advanced filters */}
         <Button variant="outline" onClick={() => setOpenFilterDialog(true)}>
@@ -259,8 +260,14 @@ export default function SnippetPage() {
       </div>
       {/* Loading */}
       {(loading || loadingMore) && (
-        <div className="m-3 flex justify-center">
-          <p className="text-sm text-muted-foreground">Loading snippets...</p>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }, (_, index) => (
+            <div className="space-y-3 rounded-xl border p-4" key={index}>
+              <Skeleton className="h-5 w-2/3" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-24 w-full" />
+            </div>
+          ))}
         </div>
       )}
       {/* Empty state */}

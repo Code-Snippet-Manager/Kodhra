@@ -18,6 +18,8 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
+import { fetchData } from "@/lib/fetch";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Check,
   Code2,
@@ -130,7 +132,10 @@ export default function EditSnippet() {
   const [visibility, setVisibility] = useState("public");
 
   const [folderList, setFolderList] = useState<FolderType[]>([]);
+  const [isFoldersLoading, setIsFoldersLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(true);
   const [versionList, setVersionList] = useState<VersionType[]>([]);
+  const [isVersionsLoading, setIsVersionsLoading] = useState(true);
   const [cVersion, setCVersion] = useState<VersionType | null>(null);
 
   const [tagInput, setTagInput] = useState("");
@@ -143,17 +148,11 @@ export default function EditSnippet() {
   useEffect(() => {
     const getFolders = async () => {
       try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/get-folders`, {
-          credentials: "include",
+        const { data } = await fetchData({
+          url: "get-folders",
+          setLoading: setIsFoldersLoading,
         });
-
-        if (!response.ok) {
-          throw new Error("Failed to fetch folders");
-        }
-
-        const data = await response.json();
-
-        const folders: FolderType[] = (data.data ?? []).map(
+        const folders: FolderType[] = ((data as { name: string; _id: string; color: string }[]) ?? []).map(
           (item: { name: string; _id: string; color: string }) => ({
             label: item.name,
             value: item._id,
@@ -179,16 +178,19 @@ export default function EditSnippet() {
 
     const getSnippet = async () => {
       try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/get-snippet/${id}`, {
-          credentials: "include",
+        const { data } = await fetchData({
+          url: `get-snippet/${id}`,
+          setLoading: setIsLoading,
         });
-
-        if (!response.ok) {
-          throw new Error("Failed to fetch snippet");
-        }
-
-        const data = await response.json();
-        const snippet = data.data;
+        const snippet = data as {
+          title?: string;
+          language?: string;
+          code?: string;
+          tags?: string[];
+          description?: string;
+          folder?: string | { _id?: string };
+          isPublic?: boolean;
+        };
 
         setTitle(snippet.title ?? "");
         setLanguage(snippet.language ?? "javascript");
@@ -215,17 +217,11 @@ export default function EditSnippet() {
 
  const fetchVersions = useCallback(async () => {
   try {
-    const response = await fetch(
-      `${process.env.NEXT_PUBLIC_API_URL}/api/get-snippet-versions/${id}`,
-      { credentials: "include" }
-    );
-
-    if (!response.ok) {
-      throw new Error("Failed to fetch snippet versions");
-    }
-
-    const data = await response.json();
-    setVersionList(data.data ?? []);
+    const { data } = await fetchData({
+      url: `get-snippet-versions/${id}`,
+      setLoading: setIsVersionsLoading,
+    });
+    setVersionList((data as VersionType[]) ?? []);
 
   } catch (error) {
     console.error(error);
@@ -331,13 +327,10 @@ export default function EditSnippet() {
     try {
       setIsUpdating(true);
 
-      const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/update-snippet`, {
+      await fetchData({
+        url: "update-snippet",
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include",
-        body: JSON.stringify({
+        body: {
           title,
           language,
           code,
@@ -346,14 +339,9 @@ export default function EditSnippet() {
           folder: folder ?? null,
           isPublic: visibility === "public",
           id,
-        }),
+        },
+        setLoading: setIsUpdating,
       });
-
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => null);
-
-        throw new Error(errorData?.message ?? "Failed to update snippet");
-      }
 
       toast.add({
         title: "Snippet updated",
@@ -392,6 +380,21 @@ export default function EditSnippet() {
     setShowDiff(false);
   };
 
+  if (isLoading || isFoldersLoading) {
+    return (
+      <div className="space-y-6 p-6">
+        <Skeleton className="h-9 w-64" />
+        <div className="grid gap-6 lg:grid-cols-[1fr_290px]">
+          <Skeleton className="h-96 w-full" />
+          <div className="space-y-4">
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-24 w-full" />
+            <Skeleton className="h-10 w-full" />
+          </div>
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="min-h-full w-full bg-background px-4 py-6 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl space-y-6">
@@ -483,9 +486,12 @@ export default function EditSnippet() {
                     <select
                       value={cVersion ? String(cVersion.version) : ""}
                       onChange={(e) => handleVersionChange(e.target.value)}
+                      disabled={isVersionsLoading}
                       className="h-9 w-40 rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                      <option value="">Version history</option>
+                      <option value="">
+                        {isVersionsLoading ? "Loading versions..." : "Version history"}
+                      </option>
                       {versionList.map((item) => (
                         <option key={item._id} value={String(item.version)}>
                           Version {item.version} · {formatDate(item.createdAt)}

@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 import { toast } from "@/components/ui/toast";
+import { fetchData } from "@/lib/fetch";
 import { cn } from "@/lib/utils";
 import CodeBlockLowlight from "@tiptap/extension-code-block-lowlight";
 import Highlight from "@tiptap/extension-highlight";
@@ -236,6 +237,7 @@ function ColorPicker({
 }
 export default function CreateNotebook() {
   const [title, setTitle] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
   const editor = useEditor({
     immediatelyRender: false,
     extensions: [
@@ -419,18 +421,15 @@ export default function CreateNotebook() {
       return;
     }
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/create-notebook`, {
+      await fetchData({
+        url: "create-notebook",
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+        body: {
           title: data.title,
           content: data.content,
-        }),
-        credentials: "include",
+        },
+        setLoading: setIsSaving,
       });
-      if (!res.ok) {
-        throw new Error("Failed to create notebook");
-      }
       toast.add({
         title: "Notebook Created Successfully",
         description: "Your new notebook is ready. You can start adding notes now.",
@@ -470,9 +469,9 @@ export default function CreateNotebook() {
           <Button variant="secondary" onClick={handleSaveDraft}>
             Save Draft
           </Button>
-          <Button onClick={handleSave}>
+          <Button onClick={handleSave} disabled={isSaving}>
             <Save className="mr-2 size-4" />
-            Save
+            {isSaving ? "Saving..." : "Save"}
           </Button>
         </div>
       </div>

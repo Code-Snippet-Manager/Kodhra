@@ -4,7 +4,7 @@ import { Snippet } from "../model/snippet.js";
 export const getDeletedDataService = async (userId: string) => {
   const notebooks = await Notebook.find({ userId });
   const folders = await Folder.find({ userId });
-  const snippets = await Snippet.find({ author: userId });
+  const snippets = await Snippet.find({ author: userId }).populate("author");
   return {
     deletedNotebooks: notebooks.filter((n) => n.isDeleted),
     deletedSnippets: snippets.filter((s) => s.isDeleted),

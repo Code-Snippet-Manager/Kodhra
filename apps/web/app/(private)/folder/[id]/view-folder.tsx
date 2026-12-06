@@ -7,12 +7,12 @@ import {
   BreadcrumbItem,
   BreadcrumbLink,
   BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator,
+  BreadcrumbSeparator
 } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { fetchData } from "@/lib/fetch";
 import { Folder } from "@/types/folder";
 import { Snippets } from "@/types/snippet";
 import {
@@ -23,41 +23,44 @@ import {
   Search,
 } from "lucide-react";
 import Link from "next/link";
-import { useParams, useSearchParams } from "next/navigation";
+import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
+interface BreadcrumbItemType {
+  id: string;
+  name: string;
+}
+interface ParentFolderType {
+  folders: Folder[];
+  snippets: Snippets[];
+  parentFolder: Folder;
+}
 export default function ViewFolder() {
   const { id } = useParams<{ id: string }>();
-  const searchParams = useSearchParams();
-  const folderName = searchParams.get("folderName");
   const [folders, setFolders] = useState<Folder[]>([]);
   const [snippets, setSnippets] = useState<Snippets[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [parentFolderData, setParentFolderData] = useState<ParentFolderType>();
   const [searchQuery, setSearchQuery] = useState("");
+  const [breadcrumdList, setBreadcrumdList] = useState<BreadcrumbItemType[]>(
+    [],
+  );
   const [] = useState<"grid" | "list">("grid");
   const getSnippetChildren = useCallback(async () => {
     if (!id) return;
     try {
       setLoading(true);
       setError("");
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/folder-children/${id}`,
-        {
-          method: "GET",
-          credentials: "include",
-        },
-      );
-      if (!res.ok) {
-        throw new Error("Unable to load folder contents.");
-      }
-      const response = await res.json();
-      if (response.status !== "success") {
-        throw new Error(response.message || "Unable to load folder contents.");
-      }
-      const data = response.data;
-      setFolders(data.folders ?? []);
-      setSnippets(data.snippets ?? []);
+      const { data } = await fetchData({
+        url: `folder-children/${id}`,
+        method: "GET",
+        setLoading,
+      });
+      const folderData = data as ParentFolderType;
+      setParentFolderData(folderData);
+      setFolders(folderData.folders ?? []);
+      setSnippets(folderData.snippets ?? []);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
     } finally {
@@ -80,6 +83,53 @@ export default function ViewFolder() {
       snippet.tags?.some((tag) => tag.toLowerCase().includes(query))
     );
   });
+
+  useEffect(() => {
+    const folder = parentFolderData?.parentFolder;
+    if (!folder) return;
+    if (!folder.path) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setBreadcrumdList([
+        {
+          id: folder._id,
+          name: folder.name,
+        }
+      ]);
+      return;
+    }
+    let cancelled = false;
+    const getBreadcrumb = async () => {
+      try {
+        const paths = folder.path.split("/").filter(Boolean);
+        if (paths.length) {
+          const breadcrumbs = await Promise.all(
+            paths.map(async (path: string) => {
+              const { data } = await fetchData({
+                url: `get-folder/${path}`,
+              });
+              const breadcrumbFolder = data as Folder;
+              return {
+                id: breadcrumbFolder._id,
+                name: breadcrumbFolder.name,
+              };
+            }),
+          );
+          if (!cancelled) {
+            setBreadcrumdList(breadcrumbs);
+          }
+        }else{
+          setBreadcrumdList([]);
+        }
+      } catch (error) {
+        console.error("Failed to load breadcrumbs:", error);
+      }
+    };
+    getBreadcrumb();
+    return () => {
+      cancelled = true;
+    };
+  }, [parentFolderData?.parentFolder, parentFolderData?.parentFolder.path,]);
+
   if (loading) {
     return (
       <div className="max-w-7xl mx-auto p-4 md:p-6 space-y-6">
@@ -133,13 +183,19 @@ export default function ViewFolder() {
             </BreadcrumbLink>
           </BreadcrumbItem>
           <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbPage>
-              <span className="capitalize">{folderName} </span>
-            </BreadcrumbPage>
-          </BreadcrumbItem>
+          {breadcrumdList.map((item) => (
+            <>
+              <BreadcrumbItem key={item.id}>
+                <BreadcrumbLink render={<Link href={`/folder/${item.id}`} />}>
+                  {item.name}
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator />
+            </>
+          ))}
         </BreadcrumbList>
       </Breadcrumb>
+
       {/* Folder Header */}
 
       {/* Folders Section */}
@@ -219,4 +275,3 @@ export default function ViewFolder() {
     </div>
   );
 }
-

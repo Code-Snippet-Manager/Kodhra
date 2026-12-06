@@ -3,11 +3,21 @@ import CreateNewFolder from "@/components/folder/create-new-folder";
 import FolderCard from "@/components/folder/folder-card";
 import FolderDialogs from "@/components/folder/FolderDialogs";
 import { Badge } from "@/components/ui/badge";
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
 import { fetchData } from "@/lib/fetch";
 import { Folder } from "@/types/folder";
 import { Download, FolderPlus } from "lucide-react";
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 type SelectedFolder = {
   _id: string;
@@ -20,7 +30,6 @@ type FolderType = {
   color: string;
   createdAt: string;
 };
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
 const getFolderUrl = (id: string) => {
   if (typeof window === "undefined") return "";
   return `${window.location.origin}/folder/${id}`;
@@ -57,15 +66,12 @@ export default function FolderPage() {
   };
   const refreshFolders = useCallback(async () => {
     try {
-      const response = await fetch(`${API_URL}/api/get-folders`, {
+      const { data } = await fetchData({
+        url: "get-folders",
         method: "GET",
-        credentials: "include",
+        setLoading,
       });
-      if (!response.ok) {
-        throw new Error("Failed to fetch folders");
-      }
-      const result = await response.json();
-      setFolderList(result.data ?? []);
+      setFolderList(data as Folder[]);
     } catch (error) {
       console.error("Folder fetch error:", error);
     }
@@ -116,18 +122,12 @@ export default function FolderPage() {
     const fetchFolder = async () => {
       setLoading(true);
       try {
-        const { data, message, status } = await fetchData({
+        const { data } = await fetchData({
           url: "get-folders",
           method: "GET",
+          setLoading,
         });
         setFolders(data as Folder[]);
-        if (status !== "success") {
-          return toast.add({
-            title: "Error",
-            description: message,
-            type: "error",
-          });
-        }
       } catch (error) {
         if (error instanceof Error) {
           console.error(error.message);
@@ -162,8 +162,16 @@ export default function FolderPage() {
   }, [folders]);
   if (loading) {
     return (
-      <div className="w-full h-full flex justify-center items-center">
-        Loading...
+      <div className="grid grid-cols-1 gap-4 p-3 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+        {Array.from({ length: 8 }, (_, index) => (
+          <Card key={index}>
+            <CardContent className="space-y-4 p-5">
+              <Skeleton className="h-5 w-2/3" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-20 w-full" />
+            </CardContent>
+          </Card>
+        ))}
       </div>
     );
   }
@@ -172,7 +180,14 @@ export default function FolderPage() {
     <div className="p-3">
       {/* Toolbar */}
       <div className="pb-3 flex justify-between items-center">
-        <p>Folders</p>
+        <Breadcrumb>
+          <BreadcrumbList>
+          <BreadcrumbItem>
+            <BreadcrumbLink render={<Link href="/folder"/>}>Folders</BreadcrumbLink>
+            <BreadcrumbSeparator/>
+          </BreadcrumbItem>
+          </BreadcrumbList>
+        </Breadcrumb>
         {/* tools */}
         <div className="flex gap-2 items-center">
           {selectedFolders.length > 0 && (

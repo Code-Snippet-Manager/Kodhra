@@ -74,6 +74,11 @@ const folderSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    path: {
+      type: String,
+      default: "",
+      require: true,
+    },
     deletedAt: {
       type: Date,
       default: null,

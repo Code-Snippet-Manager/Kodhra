@@ -10,6 +10,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
+import { fetchData } from "@/lib/fetch";
 import { Snippets } from "@/types/snippet";
 import { Editor } from "@monaco-editor/react";
 import { codeToHtml } from "shiki";
@@ -49,22 +51,13 @@ export default function ViewCard() {
             try {
                 setLoading(true);
                 setError("");
-                const res = await fetch(
-                    `${process.env.NEXT_PUBLIC_API_URL}/api/get-snippet/${id}`,
-                    {
-                        method: "GET",
-                        credentials: "include",
-                        signal: controller.signal,
-                    },
-                );
-                if (!res.ok) {
-                    throw new Error("Unable to load snippet.");
-                }
-                const response = await res.json();
-                if (response.status !== "success") {
-                    throw new Error("Unable to load snippet.");
-                }
-                setSnippet(response.data);
+                const { data } = await fetchData({
+                    url: `get-snippet/${id}`,
+                    method: "GET",
+                    signal: controller.signal,
+                    setLoading,
+                });
+                setSnippet(data as Snippets & { updatedAt: string });
             } catch (err) {
                 if (err instanceof Error && err.name === "AbortError") {
                     return;
@@ -212,11 +205,11 @@ export default function ViewCard() {
     };
     if (loading) {
         return (
-            <div className="p-5 space-y-5 animate-pulse">
-                <div className="h-4 w-40 bg-muted rounded" />
-                <div className="h-8 w-72 bg-muted rounded" />
-                <div className="h-10 w-full bg-muted rounded" />
-                <div className="h-72 w-full bg-muted rounded" />
+            <div className="space-y-5 p-5">
+                <Skeleton className="h-4 w-40" />
+                <Skeleton className="h-8 w-72 max-w-full" />
+                <Skeleton className="h-10 w-full" />
+                <Skeleton className="h-72 w-full" />
             </div>
         );
     }
