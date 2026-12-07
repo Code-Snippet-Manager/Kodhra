@@ -46,7 +46,9 @@ const INITIAL_FILTERS = {
 type Filters = typeof INITIAL_FILTERS;
 export default function SnippetPage() {
   const [snippets, setSnippets] = useState<Snippets[]>([]);
-  const [language, setLanguage] = useState<{ count: number; language: string }[]>([]);
+  const [language, setLanguage] = useState<
+    { count: number; language: string }[]
+  >([]);
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [isLanguageLoading, setIsLanguageLoading] = useState(true);
@@ -73,7 +75,7 @@ export default function SnippetPage() {
       const { data } = await fetchData({
         url: `${isFiltered ? "filter-snippets" : "get-snippets"}?page=${pageNumber}&limit=${PAGE_SIZE}`,
         method: isFiltered ? "POST" : "GET",
-        body: isFiltered ? appliedFilters ?? undefined : undefined,
+        body: isFiltered ? (appliedFilters ?? undefined) : undefined,
         setLoading: (nextLoading) => {
           setLoading(nextLoading && pageNumber === 1);
           setLoadingMore(nextLoading && pageNumber > 1);
@@ -86,7 +88,9 @@ export default function SnippetPage() {
           ? newSnippets
           : [
               ...prev,
-              ...newSnippets.filter((item) => !prev.some((existing) => existing._id === item._id)),
+              ...newSnippets.filter(
+                (item) => !prev.some((existing) => existing._id === item._id),
+              ),
             ],
       );
       setHasMore(newSnippets.length === PAGE_SIZE);
@@ -168,6 +172,8 @@ export default function SnippetPage() {
   return (
     <main className="p-3">
       {/* Header */}
+      <h1 className="text-muted-foreground text-sm mb-3">Snippets</h1>
+
       <div className="mb-3 flex items-center justify-between gap-3">
         {/* Language filters */}
         <div className="mr-2 flex flex-1 gap-2 overflow-x-auto scrollbar-thin scrollbar-thumb-sidebar">
@@ -176,9 +182,7 @@ export default function SnippetPage() {
             onClick={() => handleLanguageChange("all")}
             className={clsx(
               "flex items-center whitespace-nowrap rounded-2xl px-3 py-1 text-xs capitalize transition-discrete",
-              selectedLanguage === "all"
-                ? "font-extrabold"
-                : "",
+              selectedLanguage === "all" ? "font-extrabold" : "",
             )}
           >
             All
@@ -188,25 +192,26 @@ export default function SnippetPage() {
           </Button>
           {isLanguageLoading
             ? Array.from({ length: 4 }, (_, index) => (
-                <Skeleton className="h-9 w-24 shrink-0 rounded-2xl" key={index} />
+                <Skeleton
+                  className="h-9 w-24 shrink-0 rounded-2xl"
+                  key={index}
+                />
               ))
             : language.map((item) => (
-            <Button
-              variant={"outline"}
-              key={item.language}
-              onClick={() => handleLanguageChange(item.language)}
-              className={clsx(
-                "flex items-center whitespace-nowrap rounded-2xl px-3 py-1 text-xs capitalize transition-colors",
-               selectedLanguage === item.language
-                ? "font-bold"
-                : "",
-              )}
-            >
-              {item.language}
-              <Badge variant="secondary" className="ml-2 text-xs">
-                {item.count}
-              </Badge>
-            </Button>
+                <Button
+                  variant={"outline"}
+                  key={item.language}
+                  onClick={() => handleLanguageChange(item.language)}
+                  className={clsx(
+                    "flex items-center whitespace-nowrap rounded-2xl px-3 py-1 text-xs capitalize transition-colors",
+                    selectedLanguage === item.language ? "font-bold" : "",
+                  )}
+                >
+                  {item.language}
+                  <Badge variant="secondary" className="ml-2 text-xs">
+                    {item.count}
+                  </Badge>
+                </Button>
               ))}
         </div>
         {/* Advanced filters */}
@@ -219,7 +224,9 @@ export default function SnippetPage() {
       {/* Active filter indicator */}
       {isFiltered && (
         <div className="mb-3 flex items-center justify-between">
-          <p className="text-xs text-muted-foreground">Advanced filters are active.</p>
+          <p className="text-xs text-muted-foreground">
+            Advanced filters are active.
+          </p>
           <Button variant="ghost" size="sm" onClick={handleResetFilters}>
             Clear filters
           </Button>
@@ -253,7 +260,11 @@ export default function SnippetPage() {
               }}
               className="mb-3 break-inside-avoid"
             >
-              <SnippetCard item={item} snippetMenu={snippetMenu} setSnippets={setSnippets} />
+              <SnippetCard
+                item={item}
+                snippetMenu={snippetMenu}
+                setSnippets={setSnippets}
+              />
             </motion.div>
           ))}
         </AnimatePresence>
@@ -287,7 +298,11 @@ export default function SnippetPage() {
             disabled={!hasMore || loading || loadingMore}
             variant="ghost"
           >
-            {loadingMore ? "Loading..." : hasMore ? "Load More" : "No More Snippets"}
+            {loadingMore
+              ? "Loading..."
+              : hasMore
+                ? "Load More"
+                : "No More Snippets"}
           </Button>
         </div>
       )}
@@ -312,7 +327,9 @@ export default function SnippetPage() {
             <section className="space-y-3">
               <div>
                 <h3 className="text-sm font-semibold">Search</h3>
-                <p className="text-xs text-muted-foreground">Find snippets by their content.</p>
+                <p className="text-xs text-muted-foreground">
+                  Find snippets by their content.
+                </p>
               </div>
               <Field>
                 <FieldLabel>Contains text</FieldLabel>
@@ -340,7 +357,9 @@ export default function SnippetPage() {
             {/* Content and organization */}
             <section className="space-y-3">
               <div>
-                <h3 className="text-sm font-semibold">Content & Organization</h3>
+                <h3 className="text-sm font-semibold">
+                  Content & Organization
+                </h3>
                 <p className="text-xs text-muted-foreground">
                   Filter by language, folder and version.
                 </p>
@@ -350,7 +369,9 @@ export default function SnippetPage() {
                   <FieldLabel>Language</FieldLabel>
                   <Select
                     value={filters.language}
-                    onValueChange={(value) => updateFilter("language", value as string)}
+                    onValueChange={(value) =>
+                      updateFilter("language", value as string)
+                    }
                   >
                     <SelectTrigger>
                       <SelectValue placeholder="Select language" />
@@ -371,7 +392,9 @@ export default function SnippetPage() {
                   <FieldLabel>Folder</FieldLabel>
                   <Select
                     value={filters.folder}
-                    onValueChange={(value) => updateFilter("folder", value as string)}
+                    onValueChange={(value) =>
+                      updateFilter("folder", value as string)
+                    }
                   >
                     <SelectTrigger>
                       <SelectValue placeholder="Select folder" />
@@ -409,7 +432,9 @@ export default function SnippetPage() {
                   <Label>Favorite</Label>
                   <Select
                     value={filters.isFavorite}
-                    onValueChange={(value) => updateFilter("isFavorite", value as string)}
+                    onValueChange={(value) =>
+                      updateFilter("isFavorite", value as string)
+                    }
                   >
                     <SelectTrigger>
                       <SelectValue />
@@ -426,7 +451,9 @@ export default function SnippetPage() {
                   <Label>Pinned</Label>
                   <Select
                     value={filters.isPinned}
-                    onValueChange={(value) => updateFilter("isPinned", value as string)}
+                    onValueChange={(value) =>
+                      updateFilter("isPinned", value as string)
+                    }
                   >
                     <SelectTrigger>
                       <SelectValue />
@@ -443,7 +470,9 @@ export default function SnippetPage() {
                   <Label>Visibility</Label>
                   <Select
                     value={filters.isPublic}
-                    onValueChange={(value) => updateFilter("isPublic", value as string)}
+                    onValueChange={(value) =>
+                      updateFilter("isPublic", value as string)
+                    }
                   >
                     <SelectTrigger>
                       <SelectValue />
@@ -460,7 +489,9 @@ export default function SnippetPage() {
                   <Label>Deleted</Label>
                   <Select
                     value={filters.isDeleted}
-                    onValueChange={(value) => updateFilter("isDeleted", value as string)}
+                    onValueChange={(value) =>
+                      updateFilter("isDeleted", value as string)
+                    }
                   >
                     <SelectTrigger>
                       <SelectValue />
@@ -481,7 +512,11 @@ export default function SnippetPage() {
               Reset filters
             </Button>
             <div className="flex gap-2 px-3">
-              <Button variant="outline" size="sm" onClick={() => setOpenFilterDialog(false)}>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setOpenFilterDialog(false)}
+              >
                 Cancel
               </Button>
               <Button size="sm" onClick={handleApplyFilters}>

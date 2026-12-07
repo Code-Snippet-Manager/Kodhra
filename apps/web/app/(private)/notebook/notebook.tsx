@@ -240,64 +240,8 @@ export default function Notebook() {
 
   return (
     <div className="w-full space-y-8 p-3 pb-10">
-      {/* Header */}
-      <motion.div
-        initial={{ opacity: 0, y: -12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.35 }}
-        className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"
-      >
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-semibold tracking-tight">Notebooks</h1>
-          </div>
-          <p className="text-sm text-muted-foreground">
-            Manage your notes, organize your thoughts and ideas.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="icon"
-            onClick={handleRefresh}
-            disabled={loading}
-            title="Refresh notebooks"
-          >
-            <RefreshCw className={`size-4 ${loading ? "animate-spin" : ""}`} />
-          </Button>
-          <Button>
-            <Plus className="size-4" />
-            <Link href="/notebook/create">New Notebook</Link>
-          </Button>
-        </div>
-      </motion.div>
-      {/* Search Header */}
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, delay: 0.1 }}
-        className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
-      >
-        <div>
-          <h2 className="text-lg font-semibold">All Notebooks</h2>
-          <p className="text-sm text-muted-foreground">
-            {loading
-              ? "Loading your notebooks..."
-              : `${filteredNotebooks.length} ${
-                  filteredNotebooks.length === 1 ? "notebook" : "notebooks"
-                } found`}
-          </p>
-        </div>
-        <div className="relative w-full sm:max-w-xs">
-          <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            placeholder="Search notebooks..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="h-10 pl-9"
-          />
-        </div>
-      </motion.div>
+      <h1 className="text-muted-foreground text-sm mb-3">Notebooks</h1>
+
       {/* Error State */}
       <AnimatePresence mode="wait">
         {error && !loading && (

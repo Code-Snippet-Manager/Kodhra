@@ -1,4 +1,3 @@
-
 "use client";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -58,7 +57,6 @@ import { snippetMenu as menus } from "@/lib/context-menus/snippet-menu";
 import { SnippetMenu, Snippets } from "@/types/snippet";
 
 import {
-  AlertCircle,
   Copy,
   Folder,
   FolderOpen,
@@ -107,107 +105,13 @@ type FolderItem = {
   _id: string;
 };
 
-// Check whether a value is a normal object.
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    !Array.isArray(value)
-  );
-}
-
-// Validate snippet data before using it.
-function getSnippetErrors(value: unknown): string[] {
-  const errors: string[] = [];
-
-  if (!isRecord(value)) {
-    return ["Snippet data is missing or is not a valid object."];
-  }
-
-  if (typeof value._id !== "string" || !value._id.trim()) {
-    errors.push("Snippet ID is missing or invalid.");
-  }
-
-  if (typeof value.title !== "string" || !value.title.trim()) {
-    errors.push("Snippet title is missing or invalid.");
-  }
-
-  if (typeof value.code !== "string") {
-    errors.push("Snippet code is missing or is not a string.");
-  }
-
-  if (typeof value.language !== "string" || !value.language.trim()) {
-    errors.push("Snippet language is missing or invalid.");
-  }
-
-  if (
-    value.createdAt === undefined ||
-    value.createdAt === null ||
-    Number.isNaN(new Date(value.createdAt as string | number | Date).getTime())
-  ) {
-    errors.push("Snippet creation date is missing or invalid.");
-  }
-
-  if (
-    value.description !== undefined &&
-    value.description !== null &&
-    typeof value.description !== "string"
-  ) {
-    errors.push("Snippet description must be a string.");
-  }
-
-  if (
-    value.tags !== undefined &&
-    (!Array.isArray(value.tags) ||
-      !value.tags.every((tag) => typeof tag === "string"))
-  ) {
-    errors.push("Snippet tags must be an array of strings.");
-  }
-
-  if (
-    value.author !== undefined &&
-    value.author !== null &&
-    !isRecord(value.author)
-  ) {
-    errors.push("Snippet author data is invalid.");
-  }
-
-  if (
-    isRecord(value.author) &&
-    ((value.author.name !== undefined &&
-      value.author.name !== null &&
-      typeof value.author.name !== "string") ||
-      (value.author.image !== undefined &&
-        value.author.image !== null &&
-        typeof value.author.image !== "string"))
-  ) {
-    errors.push("Snippet author name or image is invalid.");
-  }
-
-  if (
-    value.isPinned !== undefined &&
-    typeof value.isPinned !== "boolean"
-  ) {
-    errors.push("Snippet isPinned value must be a boolean.");
-  }
-
-  if (
-    value.isFavorite !== undefined &&
-    typeof value.isFavorite !== "boolean"
-  ) {
-    errors.push("Snippet isFavorite value must be a boolean.");
-  }
-
-  return errors;
-}
-
 export default function SnippetCard({
   item,
   snippetMenu = menus,
   setSnippets,
   customSnippetMenu = [],
 }: {
-  item: Snippets | null | undefined;
+  item: Snippets;
   snippetMenu?: SnippetMenu;
   setSnippets: React.Dispatch<React.SetStateAction<Snippets[] | []>>;
   customSnippetMenu?: CustomSnippetMenuItem[];
@@ -226,16 +130,13 @@ export default function SnippetCard({
 
   const [folderList, setFolderList] = useState<FolderItem[]>([]);
 
-  // Validate incoming data.
-  const snippetErrors = getSnippetErrors(item);
-
   const getSnippetUrl = useCallback((id: string) => {
     if (typeof window === "undefined") return "";
 
     return `${window.location.origin}/snippet/${id}`;
   }, []);
 
-  // Refresh snippets.
+  // Refresh snippets
   const refreshSnippets = useCallback(async () => {
     try {
       const { data } = await fetchData({
@@ -244,24 +145,13 @@ export default function SnippetCard({
         setLoading: setIsLoading,
       });
 
-      if (!Array.isArray(data)) {
-        throw new Error("Invalid snippets response from server.");
-      }
-
       setSnippets(data as Snippets[]);
     } catch (error) {
       console.error("Snippet fetch error:", error);
-
-      toast.add({
-        title: "Failed to refresh snippets",
-        description:
-          error instanceof Error ? error.message : "Something went wrong.",
-        type: "error",
-      });
     }
   }, [setSnippets]);
 
-  // Duplicate snippet.
+  // Duplicate snippet
   const duplicateSnippet = async (id: string) => {
     try {
       await fetchData({
@@ -288,7 +178,7 @@ export default function SnippetCard({
     }
   };
 
-  // Delete snippet.
+  // Delete snippet
   const deleteSnippet = async (id: string) => {
     try {
       await fetchData({
@@ -315,7 +205,7 @@ export default function SnippetCard({
     }
   };
 
-  // Fetch folders.
+  // Fetch folders
   const fetchFolder = useCallback(async () => {
     try {
       const { data } = await fetchData({
@@ -324,26 +214,20 @@ export default function SnippetCard({
         setLoading: setIsLoading,
       });
 
-      if (!Array.isArray(data)) {
-        throw new Error("Invalid folders response from server.");
-      }
-
       setFolderList(data as FolderItem[]);
     } catch (error) {
-      console.error("Folder fetch error:", error);
-
       toast.add({
-        title: "Error Fetching Folders",
+        title: "Error Fetching Folders, Try Again.",
         description:
-          error instanceof Error ? error.message : "Please try again.",
+          error instanceof Error ? error.message : undefined,
         type: "error",
       });
     }
   }, []);
 
-  // Move snippet.
+  // Move snippet
   const moveFolder = async () => {
-    if (!item || !snippetId || !selectedFolderId) return;
+    if (!snippetId || !selectedFolderId) return;
 
     try {
       await fetchData({
@@ -360,7 +244,7 @@ export default function SnippetCard({
 
       toast.add({
         title: "Snippet Moved",
-        description: "Your snippet moved successfully.",
+        description: "Your Snippet Moved Successfully",
         type: "success",
       });
 
@@ -375,7 +259,7 @@ export default function SnippetCard({
     }
   };
 
-  // Pin / unpin snippet.
+  // Pin / unpin snippet
   const pinSnippet = async (id: string) => {
     try {
       const { data } = await fetchData({
@@ -395,15 +279,10 @@ export default function SnippetCard({
       });
     } catch (error) {
       console.error(error);
-
-      toast.add({
-        title: "Failed to update pin status",
-        type: "error",
-      });
     }
   };
 
-  // Favorite / unfavorite snippet.
+  // Favorite / unfavorite snippet
   const favSnippet = async (id: string) => {
     try {
       const { data } = await fetchData({
@@ -423,97 +302,40 @@ export default function SnippetCard({
       });
     } catch (error) {
       console.error(error);
-
-      toast.add({
-        title: "Failed to update favorite status",
-        type: "error",
-      });
     }
   };
 
-  // Fetch folders when the card mounts.
-  useEffect(() => {
-    fetchFolder();
-  }, [fetchFolder]);
-
-  // Show a card-level error instead of crashing the page.
-  if (snippetErrors.length > 0) {
-    return (
-      <Card className="mb-3 border-destructive/50">
-        <CardHeader>
-          <div className="flex items-center gap-2 text-destructive">
-            <AlertCircle size={20} />
-
-            <CardTitle className="text-base">
-              Invalid Snippet Data
-            </CardTitle>
-          </div>
-
-          <CardDescription>
-            This snippet could not be displayed because some data is missing
-            or invalid.
-          </CardDescription>
-        </CardHeader>
-
-        <CardContent>
-          <ul className="space-y-2">
-            {snippetErrors.map((error, index) => (
-              <li
-                key={index}
-                className="flex items-start gap-2 text-sm text-muted-foreground"
-              >
-                <AlertCircle
-                  size={15}
-                  className="mt-0.5 shrink-0 text-destructive"
-                />
-
-                {error}
-              </li>
-            ))}
-          </ul>
-
-          <p className="mt-4 text-xs text-muted-foreground">
-            Check the API response or database record for this snippet.
-          </p>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  // From this point, snippet data has passed validation.
-  const snippet = item as Snippets;
-
-  // Built-in snippet actions.
+  // Built-in snippet actions
   const handleSnippetAction = async (
     action: string,
-    currentSnippet: Snippets,
+    snippet: Snippets,
   ) => {
     switch (action) {
       case "edit":
-        router.push(`/card/edit/${currentSnippet._id}`);
+        router.push(`/card/edit/${snippet._id}`);
         break;
 
       case "share":
-        setSnippetId(currentSnippet._id);
+        setSnippetId(snippet._id);
         setOpenShareDialog(true);
         break;
 
       case "duplicate":
-        await duplicateSnippet(currentSnippet._id);
+        await duplicateSnippet(snippet._id);
         break;
 
       case "pin":
-        await pinSnippet(currentSnippet._id);
+        await pinSnippet(snippet._id);
         break;
 
       case "fav":
-        await favSnippet(currentSnippet._id);
+        await favSnippet(snippet._id);
         break;
 
       case "copy-link":
         try {
           await navigator.clipboard.writeText(
-            getSnippetUrl(currentSnippet._id),
+            getSnippetUrl(snippet._id),
           );
 
           toast.add({
@@ -531,13 +353,13 @@ export default function SnippetCard({
         break;
 
       case "move":
-        setSnippetId(currentSnippet._id);
+        setSnippetId(snippet._id);
         setOpenMoveFolderDialog(true);
         break;
 
       case "copy-content":
         try {
-          await navigator.clipboard.writeText(currentSnippet.code);
+          await navigator.clipboard.writeText(snippet.code);
 
           toast.add({
             title: "Code copied successfully",
@@ -554,11 +376,11 @@ export default function SnippetCard({
         break;
 
       case "delete":
-        await deleteSnippet(currentSnippet._id);
+        await deleteSnippet(snippet._id);
         break;
 
       case "report":
-        router.push(`/card/edit/${currentSnippet._id}`);
+        router.push(`/card/edit/${snippet._id}`);
         break;
 
       case "cancel":
@@ -577,7 +399,6 @@ export default function SnippetCard({
               label: menu.label,
               icon: menu.icon,
               variant: menu.variant ?? "default",
-              disabled: menu.disabled,
             })),
           },
         ]
@@ -586,9 +407,9 @@ export default function SnippetCard({
           items: group.items.map((menu) => ({
             value: menu.value,
             label:
-              menu.value === "pin" && snippet.isPinned
+              menu.value === "pin" && item.isPinned
                 ? "Unpin"
-                : menu.value === "fav" && snippet.isFavorite
+                : menu.value === "fav" && item.isFavorite
                   ? "Unfavorite"
                   : menu.label,
             icon: menu.icon,
@@ -597,7 +418,7 @@ export default function SnippetCard({
           })),
         }));
 
-  // Handle built-in and custom menu actions.
+  // Handle both built-in and custom menu actions
   const handleMenuAction = async (value: string) => {
     if (value.startsWith("custom:")) {
       const index = Number(value.slice("custom:".length));
@@ -606,7 +427,7 @@ export default function SnippetCard({
       if (!customAction || customAction.disabled || isLoading) return;
 
       try {
-        await customAction.onClick(snippet);
+        await customAction.onClick(item);
       } catch (error) {
         console.error("Custom snippet action failed:", error);
 
@@ -620,8 +441,13 @@ export default function SnippetCard({
       return;
     }
 
-    await handleSnippetAction(value, snippet);
+    await handleSnippetAction(value, item);
   };
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchFolder();
+  }, [fetchFolder]);
 
   return (
     <>
@@ -634,37 +460,35 @@ export default function SnippetCard({
           >
             <Card
               className="mb-3 break-inside-avoid"
-              onClick={() => router.push(`/card/${snippet._id}`)}
+              onClick={() => router.push(`/card/${item._id}`)}
             >
               <CardHeader className="flex justify-between items-center">
-                <div className="flex min-w-0 items-center gap-2">
+                <div className="flex items-center gap-2 min-w-0">
                   <Avatar>
-                    <AvatarImage src={snippet.author?.image} />
-
+                    <AvatarImage src={item.author?.image} />
                     <AvatarFallback>
-                      {snippet.author?.name?.split(" ")[0]?.[0] ?? "U"}
+                      {item.author?.name?.split(" ")[0]?.[0] ?? "U"}
                     </AvatarFallback>
                   </Avatar>
 
                   <div className="min-w-0">
                     <CardTitle className="capitalize truncate">
-                      {snippet.title}
+                      {item.title}
                     </CardTitle>
 
                     <CardDescription className="text-xs">
-                      Author: {snippet.author?.name ?? "Unknown"} | Language:{" "}
-                      {snippet.language}
+                      Author: {item.author?.name} | Language: {item.language}
                     </CardDescription>
                   </div>
                 </div>
 
-                <div className="ml-2 flex items-center">
-                  {snippet.isFavorite && (
+                <div className="flex items-center ml-2">
+                  {item.isFavorite && (
                     <Badge
                       variant="ghost"
                       onClick={async (e) => {
                         e.stopPropagation();
-                        await favSnippet(snippet._id);
+                        await favSnippet(item._id);
                       }}
                       render={
                         <svg
@@ -686,12 +510,12 @@ export default function SnippetCard({
                     />
                   )}
 
-                  {snippet.isPinned && (
+                  {item.isPinned && (
                     <Badge
                       variant="ghost"
                       onClick={async (e) => {
                         e.stopPropagation();
-                        await pinSnippet(snippet._id);
+                        await pinSnippet(item._id);
                       }}
                       render={
                         <svg
@@ -717,7 +541,7 @@ export default function SnippetCard({
                     <DropdownMenuTrigger
                       render={
                         <Button
-                          className="h-8 w-8 rounded-full"
+                          className="rounded-full w-8 h-8"
                           variant="ghost"
                           onClick={(e) => e.stopPropagation()}
                         >
@@ -760,21 +584,21 @@ export default function SnippetCard({
 
               <CardContent>
                 <CodeEditor
-                  value={snippet.code}
-                  language={snippet.language}
+                  value={item.code}
+                  language={item.language}
                   onChange={() => {}}
                   readOnly
                   className="max-h-100 overflow-hidden"
                 />
 
-                <p className="mt-2 line-clamp-2">
-                  {snippet.description}
+                <p className="line-clamp-2 mt-2">
+                  {item.description}
                 </p>
               </CardContent>
 
               <CardFooter className="flex flex-col items-start gap-3">
                 <div className="flex flex-wrap gap-2">
-                  {snippet.tags?.map((tag) => (
+                  {item.tags?.map((tag) => (
                     <Badge key={tag} variant="link">
                       #{tag}
                     </Badge>
@@ -783,7 +607,7 @@ export default function SnippetCard({
 
                 <p className="text-xs text-muted-foreground">
                   Created on:{" "}
-                  {new Date(snippet.createdAt).toLocaleDateString()}
+                  {new Date(item.createdAt).toLocaleDateString()}
                 </p>
               </CardFooter>
             </Card>
@@ -841,7 +665,9 @@ export default function SnippetCard({
 
               <Input
                 id="snippet-link"
-                value={snippetId ? getSnippetUrl(snippetId) : ""}
+                value={
+                  snippetId ? getSnippetUrl(snippetId) : ""
+                }
                 readOnly
               />
             </div>
@@ -1020,3 +846,4 @@ export default function SnippetCard({
     </>
   );
 }
+

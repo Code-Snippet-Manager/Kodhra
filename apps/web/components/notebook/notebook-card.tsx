@@ -55,7 +55,7 @@ export interface NotebookCustomMenuItem {
 }
 interface NotebookCardProps {
     notebook: NotebookType;
-    refreshNotebook: () => Promise<void>;
+    refreshNotebook?: () => Promise<void>;
     customMenuItems?: NotebookCustomMenuItem[];
 }
 export default function NotebookCard({
@@ -80,7 +80,7 @@ export default function NotebookCard({
                 description: "Your notebook has been deleted.",
                 type: "success",
             });
-            await refreshNotebook();
+            await refreshNotebook?.();
         } catch (error) {
             toast.add({
                 title: "Failed to delete notebook",
@@ -110,7 +110,7 @@ export default function NotebookCard({
                 description: "Your notebook has been updated successfully.",
                 type: "success",
             });
-            await refreshNotebook();
+            await refreshNotebook?.();
         } catch (error) {
             toast.add({
                 title: "Error",
@@ -136,7 +136,7 @@ export default function NotebookCard({
                 description: "Your notebook has been updated successfully.",
                 type: "success",
             });
-            await refreshNotebook();
+            await refreshNotebook?.();
         } catch (error) {
             toast.add({
                 title: "Error",

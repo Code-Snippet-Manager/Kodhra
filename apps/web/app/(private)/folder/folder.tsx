@@ -184,7 +184,6 @@ export default function FolderPage() {
           <BreadcrumbList>
           <BreadcrumbItem>
             <BreadcrumbLink render={<Link href="/folder"/>}>Folders</BreadcrumbLink>
-            <BreadcrumbSeparator/>
           </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
@@ -221,7 +220,7 @@ export default function FolderPage() {
               </Button>
             </>
           )}
-          <CreateNewFolder
+          {/* <CreateNewFolder
             type="default"
             refresh={() => refreshFolders()}
             render={
@@ -229,7 +228,7 @@ export default function FolderPage() {
                 <FolderPlus /> New Folder
               </Button>
             }
-          />
+          /> */}
         </div>
         {/* tools end */}
       </div>

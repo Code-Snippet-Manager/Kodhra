@@ -392,91 +392,9 @@ export default function Recyclebin() {
         </div>
     );
     return (
-        <div className="min-h-screen p-4 md:p-8">
+        <div className="min-h-screen p-4 ">
+            <h1 className="text-muted-foreground text-sm mb-3">Deleted Items</h1>
             <div className="max-w-7xl mx-auto space-y-7">
-                {/* Header */}
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                    <div>
-                        <div className="flex items-center gap-3">
-                            <div className="size-11 rounded-xl bg-muted flex items-center justify-center">
-                                <Trash2 className="size-5" />
-                            </div>
-                            <div>
-                                <h1 className="text-2xl font-bold tracking-tight">
-                                    Recycle Bin
-                                </h1>
-                                <p className="text-sm text-muted-foreground mt-1">
-                                    Manage and restore your deleted items.
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                    <Button
-                        variant="outline"
-                        onClick={handleRefresh}
-                        disabled={isRefreshing}
-                    >
-                        {isRefreshing ? (
-                            <Loader2 className="size-4 mr-2 animate-spin" />
-                        ) : (
-                            <Recycle className="size-4 mr-2" />
-                        )}
-                        Refresh
-                    </Button>
-                </div>
-                {/* Statistics */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <Card>
-                        <CardContent className="p-5 flex items-center justify-between">
-                            <div>
-                                <p className="text-sm text-muted-foreground">
-                                    Notebooks
-                                </p>
-                                <p className="text-2xl font-bold mt-1">
-                                    {counts.notebooks}
-                                </p>
-                            </div>
-                            <BookOpen className="size-8 text-muted-foreground" />
-                        </CardContent>
-                    </Card>
-                    <Card>
-                        <CardContent className="p-5 flex items-center justify-between">
-                            <div>
-                                <p className="text-sm text-muted-foreground">
-                                    Snippets
-                                </p>
-                                <p className="text-2xl font-bold mt-1">
-                                    {counts.snippets}
-                                </p>
-                            </div>
-                            <Code2 className="size-8 text-muted-foreground" />
-                        </CardContent>
-                    </Card>
-                    <Card>
-                        <CardContent className="p-5 flex items-center justify-between">
-                            <div>
-                                <p className="text-sm text-muted-foreground">
-                                    Folders
-                                </p>
-                                <p className="text-2xl font-bold mt-1">
-                                    {counts.folders}
-                                </p>
-                            </div>
-                            <FolderIcon className="size-8 text-muted-foreground" />
-                        </CardContent>
-                    </Card>
-                </div>
-                {/* Search */}
-                <div className="relative max-w-md">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
-                    <Input
-                        placeholder="Search deleted items..."
-                        value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        className="pl-9"
-                    />
-                </div>
-                {/* Tabs */}
                 <Tabs
                     value={activeTab}
                     onValueChange={(value) => setActiveTab(value as TabType)}
