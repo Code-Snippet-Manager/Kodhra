@@ -35,7 +35,8 @@ export const getFoldersService = async (userId: string) => {
 type UpdateFolderProps = {
   name?: string;
   color?: string;
-  parentFolderId?: string;
+  parentFolderId?: string | null;
+  isPublic?: boolean;
 };
 export const updateFolderService = async (
   folderId: string,

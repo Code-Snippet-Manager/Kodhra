@@ -49,6 +49,7 @@ export default function FolderCard({
   onAction,
   checkboxEnabled = true,
   customMenu,
+  readOnly = false,
 }: {
   folder: Folder;
   selected?: boolean;
@@ -56,6 +57,7 @@ export default function FolderCard({
   onAction?: (action: string, folder: Folder) => void;
   checkboxEnabled?: boolean;
   customMenu?: CustomFolderMenuItem[];
+  readOnly?: boolean;
 }) {
   const router = useRouter();
 
@@ -91,7 +93,7 @@ export default function FolderCard({
 
   const folderStyle = {
     "--folder-back":
-      folder.cards.length > 0
+      (folder.cards?.length ?? 0) > 0
         ? folder.color
         : `color-mix(in srgb, ${folder.color ?? "#EDAF00"} 85%, black)`,
     "--folder-color": folder.color ?? "#FFCE00",
@@ -107,7 +109,7 @@ export default function FolderCard({
       <ContextMenu>
         <ContextMenuTrigger>
           <Card
-            onClick={() => router.push(`/folder/${folder._id}`)}
+            onClick={readOnly ? undefined : () => router.push(`/folder/${folder._id}`)}
             tabIndex={0}
             className={clsx(
               "p-4 mb-4 border-transparent cursor-pointer",
@@ -115,7 +117,7 @@ export default function FolderCard({
             )}
           >
             <CardContent className="relative flex flex-col items-center justify-center gap-2 group">
-              {folder.cards.length > 0 ? (
+              {(folder.cards?.length ?? 0) > 0 ? (
                 <svg
                   className="w-40 h-40 filter drop-shadow-lg"
                   style={folderStyle}
@@ -164,10 +166,10 @@ export default function FolderCard({
               </h2>
 
               <p className="text-sm absolute bottom-15 text-shadow-2xs">
-                {folder.cards.length > 0 ? folder.cards.length : ""}
+                {(folder.cards?.length ?? 0) > 0 ? folder.cards?.length : ""}
               </p>
 
-              {checkboxEnabled && (
+              {checkboxEnabled && !readOnly && (
                 <Checkbox
                   onClick={(e) => e.stopPropagation()}
                   className={clsx(
@@ -184,7 +186,7 @@ export default function FolderCard({
           </Card>
         </ContextMenuTrigger>
 
-        <ContextMenuContent className="w-52">
+        {!readOnly && <ContextMenuContent className="w-52">
           {menuGroups.map((group) => (
             <ContextMenuGroup key={group.label}>
               <ContextMenuLabel>{group.label}</ContextMenuLabel>
@@ -206,7 +208,7 @@ export default function FolderCard({
               })}
             </ContextMenuGroup>
           ))}
-        </ContextMenuContent>
+        </ContextMenuContent>}
       </ContextMenu>
     </motion.div>
   );

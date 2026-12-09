@@ -11,7 +11,7 @@ export const authMiddleware = async  (req: Request, res: Response, next: NextFun
     });
     if (!session) {
       logger.error("Unauthorized");
-      apiResponse(res, "Unauthorized", 401, "error");
+      return apiResponse(res, "Unauthorized", 401, "error");
     }
     res.locals.user = session?.user;
     res.locals.session = session?.session;

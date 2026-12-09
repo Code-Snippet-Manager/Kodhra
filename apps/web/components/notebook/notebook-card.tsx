@@ -23,6 +23,7 @@ import DOMPurify from "dompurify";
 import {
     Edit,
     ExternalLink,
+    Globe,
     MoreVertical,
     Pin,
     Star,
@@ -57,16 +58,19 @@ interface NotebookCardProps {
     notebook: NotebookType;
     refreshNotebook?: () => Promise<void>;
     customMenuItems?: NotebookCustomMenuItem[];
+    readOnly?: boolean;
 }
 export default function NotebookCard({
     notebook,
     refreshNotebook,
     customMenuItems = [],
+    readOnly = false,
 }: NotebookCardProps) {
     const router = useRouter();
     const [isLoading, setIsLoading] = useState(false);
     const isPinned = notebook.isPinned === true || notebook.isPinned === "true";
     const isFav = notebook.isFav === true || notebook.isFav === "true";
+    const isPublic = notebook.isPublic === true || notebook.isPublic === "true";
     // Delete notebook
     const handleDelete = async (id: string) => {
         try {
@@ -148,6 +152,27 @@ export default function NotebookCard({
             });
         }
     };
+    const handleVisibility = async () => {
+        try {
+            await fetchData({
+                url: `update-notebook/${notebook._id}`,
+                method: "POST",
+                body: { isPublic: !isPublic },
+                setLoading: setIsLoading,
+            });
+            toast.add({
+                title: `Notebook is now ${isPublic ? "private" : "public"}`,
+                type: "success",
+            });
+            await refreshNotebook?.();
+        } catch (error) {
+            toast.add({
+                title: "Unable to update notebook visibility",
+                description: error instanceof Error ? error.message : "Please try again.",
+                type: "error",
+            });
+        }
+    };
     // Shared menu configuration
     const menuItems = [
         {
@@ -173,6 +198,12 @@ export default function NotebookCard({
             disabled: isLoading,
         },
         {
+            label: isPublic ? "Make Notebook Private" : "Make Notebook Public",
+            icon: Globe,
+            onClick: handleVisibility,
+            disabled: isLoading,
+        },
+        {
             label: "Delete",
             icon: Trash,
             onClick: () => handleDelete(notebook._id),
@@ -193,7 +224,7 @@ export default function NotebookCard({
                             <p className="truncate text-xs text-muted-foreground">
                                 {notebook.title}
                             </p>
-                            <DropdownMenu>
+                            {!readOnly && <DropdownMenu>
                                 <DropdownMenuTrigger
                                     render={
                                         <Button
@@ -253,7 +284,7 @@ export default function NotebookCard({
                                               })}
                                     </DropdownMenuGroup>
                                 </DropdownMenuContent>
-                            </DropdownMenu>
+                            </DropdownMenu>}
                         </div>
                         {/* Content Preview */}
                         <div
@@ -263,7 +294,7 @@ export default function NotebookCard({
                             }}
                         />
                         {/* Quick Actions */}
-                        <div className="flex justify-end gap-3">
+                        {!readOnly && <div className="flex justify-end gap-3">
                             <Button
                                 variant="ghost"
                                 size="icon"
@@ -282,12 +313,12 @@ export default function NotebookCard({
                             >
                                 <Star className={isFav ? "fill-current" : ""} />
                             </Button>
-                        </div>
+                        </div>}
                     </CardContent>
                 </Card>
             </ContextMenuTrigger>
             {/* Context Menu */}
-            <ContextMenuContent className="w-52">
+            {!readOnly && <ContextMenuContent className="w-52">
                 <ContextMenuGroup>
                     <ContextMenuLabel>Actions</ContextMenuLabel>
                     {customMenuItems.length > 0
@@ -320,7 +351,7 @@ export default function NotebookCard({
                               );
                           })}
                 </ContextMenuGroup>
-            </ContextMenuContent>
+            </ContextMenuContent>}
         </ContextMenu>
     );
 }

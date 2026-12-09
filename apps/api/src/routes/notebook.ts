@@ -1,4 +1,5 @@
 import express from "express";
+import { authMiddleware } from "../middlewares/authentication.js";
 import {
   deleteNotebookController,
   editNotebookController,
@@ -10,6 +11,7 @@ import {
 } from "../controllers/notebook.js";
 const notebookRouter = express.Router();
 
+notebookRouter.use(authMiddleware);
 notebookRouter.post("/create-notebook", saveNotebookController);
 notebookRouter.get("/get-notebook", getNotebookController);
 notebookRouter.get("/get-notebook/:id", getNotebookByIdController);

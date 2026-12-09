@@ -44,33 +44,32 @@ export const updateFolderController = async (req: Request, res: Response) => {
   try {
     const userId = res.locals.user.id;
     const id = req.params.id;
-    const { name, parentFolderId, color }: FolderSchemaType = req.body;
-    if (!id) {
-      apiResponse(res, "Invalid folder id", 400, "error");
+    const { name, parentFolderId, color, isPublic } = req.body as Partial<FolderSchemaType>;
+    if (typeof id !== "string") {
+      return apiResponse(res, "Invalid folder id", 400, "error");
     }
-    if (name && parentFolderId && color) {
-      const folder = await updateFolderService(id as string, userId, {
-        name,
-        parentFolderId,
-        color,
-      });
-      apiResponse(res, "Folder updated successfully", 200, "success", folder);
-    } else if (name && !parentFolderId && !color) {
-      const folder = await updateFolderService(id as string, userId, { name });
-      apiResponse(res, "Folder updated successfully", 200, "success", folder);
-    } else if (parentFolderId && !name && !color) {
-      const folder = await updateFolderService(id as string, userId, { parentFolderId });
-      apiResponse(res, "Folder updated successfully", 200, "success", folder);
-    } else if (color && !name && !parentFolderId) {
-      const folder = await updateFolderService(id as string, userId, { color });
-      apiResponse(res, "Folder updated successfully", 200, "success", folder);
+
+    const props: {
+      name?: string;
+      parentFolderId?: string | null;
+      color?: string;
+      isPublic?: boolean;
+    } = {};
+    if (typeof name === "string") props.name = name;
+    if (parentFolderId === null || typeof parentFolderId === "string") {
+      props.parentFolderId = parentFolderId;
     }
+    if (typeof color === "string") props.color = color;
+    if (typeof isPublic === "boolean") props.isPublic = isPublic;
+    if (Object.keys(props).length === 0) {
+      return apiResponse(res, "No valid folder fields provided", 400, "error");
+    }
+
+    const folder = await updateFolderService(id, userId, props);
+    return apiResponse(res, "Folder updated successfully", 200, "success", folder);
   } catch (error) {
     logger.error(`Internal server error ${error}`);
-    if (error instanceof Error) {
-      apiResponse(res, error.message, 500, "error");
-    }
-    apiResponse(res, "Internal Server Error", 500, "error");
+    return apiResponse(res, "Internal Server Error", 500, "error");
   }
 };
 

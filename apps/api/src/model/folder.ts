@@ -9,6 +9,7 @@ export type FolderSchemaType = {
   color?: string;
   icon?: string;
   isPinned?: boolean;
+  isPublic?: boolean;
   isDeleted?: boolean;
 };
 
@@ -65,6 +66,11 @@ const folderSchema = new mongoose.Schema(
     isPinned: {
       type: Boolean,
       default: false,
+    },
+    isPublic: {
+      type: Boolean,
+      default: false,
+      index: true,
     },
     isDeleted: {
       type: Boolean,

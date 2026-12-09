@@ -3,6 +3,7 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {formatDistance} from "date-fns"
 import {
   Card,
   CardContent,
@@ -110,11 +111,13 @@ export default function SnippetCard({
   snippetMenu = menus,
   setSnippets,
   customSnippetMenu = [],
+  readOnly = false,
 }: {
   item: Snippets;
   snippetMenu?: SnippetMenu;
   setSnippets: React.Dispatch<React.SetStateAction<Snippets[] | []>>;
   customSnippetMenu?: CustomSnippetMenuItem[];
+  readOnly?: boolean;
 }) {
   const router = useRouter();
 
@@ -389,8 +392,9 @@ export default function SnippetCard({
     }
   };
 
-  const menuGroups: MenuGroup[] =
-    customSnippetMenu.length > 0
+  const menuGroups: MenuGroup[] = readOnly
+    ? []
+    : customSnippetMenu.length > 0
       ? [
           {
             label: "Custom Actions",
@@ -446,8 +450,8 @@ export default function SnippetCard({
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    fetchFolder();
-  }, [fetchFolder]);
+    if (!readOnly) fetchFolder();
+  }, [fetchFolder, readOnly]);
 
   return (
     <>
@@ -460,7 +464,7 @@ export default function SnippetCard({
           >
             <Card
               className="mb-3 break-inside-avoid"
-              onClick={() => router.push(`/card/${item._id}`)}
+              onClick={readOnly ? undefined : () => router.push(`/card/${item._id}`)}
             >
               <CardHeader className="flex justify-between items-center">
                 <div className="flex items-center gap-2 min-w-0">
@@ -483,7 +487,7 @@ export default function SnippetCard({
                 </div>
 
                 <div className="flex items-center ml-2">
-                  {item.isFavorite && (
+                  {!readOnly && item.isFavorite && (
                     <Badge
                       variant="ghost"
                       onClick={async (e) => {
@@ -510,7 +514,7 @@ export default function SnippetCard({
                     />
                   )}
 
-                  {item.isPinned && (
+                  {!readOnly && item.isPinned && (
                     <Badge
                       variant="ghost"
                       onClick={async (e) => {
@@ -537,7 +541,7 @@ export default function SnippetCard({
                     />
                   )}
 
-                  <DropdownMenu>
+                  {!readOnly && <DropdownMenu>
                     <DropdownMenuTrigger
                       render={
                         <Button
@@ -578,7 +582,7 @@ export default function SnippetCard({
                         </DropdownMenuGroup>
                       ))}
                     </DropdownMenuContent>
-                  </DropdownMenu>
+                  </DropdownMenu>}
                 </div>
               </CardHeader>
 
@@ -606,15 +610,15 @@ export default function SnippetCard({
                 </div>
 
                 <p className="text-xs text-muted-foreground">
-                  Created on:{" "}
-                  {new Date(item.createdAt).toLocaleDateString()}
+                  Created on {" "}
+                  {formatDistance(new Date(item.createdAt), new Date().toISOString())} ago
                 </p>
               </CardFooter>
             </Card>
           </motion.div>
         </ContextMenuTrigger>
 
-        <ContextMenuContent className="w-52">
+        {!readOnly && <ContextMenuContent className="w-52">
           {menuGroups.map((group) => (
             <ContextMenuGroup key={group.label}>
               <ContextMenuLabel>
@@ -640,11 +644,11 @@ export default function SnippetCard({
               })}
             </ContextMenuGroup>
           ))}
-        </ContextMenuContent>
+        </ContextMenuContent>}
       </ContextMenu>
 
       {/* Share Dialog */}
-      <Dialog
+      {!readOnly && <Dialog
         open={openShareDialog}
         onOpenChange={setOpenShareDialog}
       >
@@ -780,7 +784,7 @@ export default function SnippetCard({
             </Button>
           </div>
         </DialogContent>
-      </Dialog>
+      </Dialog>}
 
       {/* Move Folder Dialog */}
       <Dialog

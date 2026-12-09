@@ -13,6 +13,7 @@ import { reportRouter } from "./routes/reports.js";
 import { notebookRouter } from "./routes/notebook.js";
 import { restoreRouter } from "./routes/restore.js";
 import { pinFavRouter } from "./routes/pin-fav.js";
+import { searchRouter } from "./routes/search.js";
 export const app = express();
 app.disable("x-powered-by");
 app.use(
@@ -33,6 +34,7 @@ app.all("/api/auth/{*path}", toNodeHandler(auth));
 app.use(express.json({ limit: "1mb" }));
 
 // business routes
+app.use("/api", searchRouter);
 app.use("/api", snippetRouter);
 app.use("/api", folderRouter);
 app.use("/api", reportRouter);

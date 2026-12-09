@@ -15,6 +15,7 @@ export interface Folder {
   color: string;
   icon: string;
   isPinned: boolean;
+  isPublic: boolean;
   isDeleted: boolean;
   deletedAt: null;
   createdAt: string;

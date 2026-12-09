@@ -21,6 +21,7 @@ type SelectedFolder = {
     _id: string;
     name: string;
     color: string;
+    isPublic: boolean;
 };
 
 export default function FolderDialogs({
@@ -169,6 +170,30 @@ export default function FolderDialogs({
       toast.add({
         title: "Delete failed",
         description: "Unable to delete folder.",
+        type: "error",
+      });
+    }
+  };
+  const toggleFolderVisibility = async () => {
+    if (!selectedFolder._id) return;
+    try {
+      await fetchData({
+        url: `update-folder/${selectedFolder._id}`,
+        method: "POST",
+        body: { isPublic: !selectedFolder.isPublic },
+        setLoading: setIsLoading,
+      });
+      toast.add({
+        title: `Folder is now ${selectedFolder.isPublic ? "private" : "public"}`,
+        type: "success",
+      });
+      setOpenShareFolderDialog(false);
+      refreshFolderList();
+    } catch (error) {
+      console.error(error);
+      toast.add({
+        title: "Unable to update folder visibility",
+        description: error instanceof Error ? error.message : "Please try again.",
         type: "error",
       });
     }
@@ -422,6 +447,14 @@ const getFolderUrl = (id: string) => {
           <Button className="w-full" onClick={shareFolder}>
             <Share2 className="mr-2 h-4 w-4" />
             Share Folder
+          </Button>
+          <Button
+            variant="outline"
+            className="w-full"
+            onClick={toggleFolderVisibility}
+            disabled={isLoading}
+          >
+            {selectedFolder.isPublic ? "Make Folder Private" : "Make Folder Public"}
           </Button>
         </DialogContent>
       </Dialog>

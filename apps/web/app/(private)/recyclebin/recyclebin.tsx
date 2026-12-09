@@ -1,5 +1,11 @@
 "use client";
-import { SetStateAction, useCallback, useEffect, useMemo, useState } from "react";
+import {
+    SetStateAction,
+    useCallback,
+    useEffect,
+    useMemo,
+    useState,
+} from "react";
 import {
     ArchiveRestore,
     Search,
@@ -14,6 +20,7 @@ import {
     Inbox,
     AlertCircle,
     Recycle,
+    Info,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -48,7 +55,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { toast } from "@/components/ui/toast";
 import { fetchData } from "@/lib/fetch";
 import SnippetCard from "@/components/snippets/snippet-card";
-import NotebookCard, { NotebookType } from "@/components/notebook/notebook-card";
+import NotebookCard, {
+    NotebookType,
+} from "@/components/notebook/notebook-card";
 import { Snippets } from "@/types/snippet";
 import FolderCard from "@/components/folder/folder-card";
 import { Folder } from "@/types/folder";
@@ -393,7 +402,15 @@ export default function Recyclebin() {
     );
     return (
         <div className="min-h-screen p-4 ">
-            <h1 className="text-muted-foreground text-sm mb-3">Deleted Items</h1>
+            <h1 className="text-muted-foreground text-sm mb-3">
+                Deleted Items
+            </h1>
+           <div className="mb-3 flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
+  <Info size={18} className="shrink-0" />
+  <span>
+    Items in the trash will be permanently deleted after 30 days.
+  </span>
+</div>
             <div className="max-w-7xl mx-auto space-y-7">
                 <Tabs
                     value={activeTab}
@@ -434,22 +451,30 @@ export default function Recyclebin() {
                                             {
                                                 label: "Restore",
                                                 icon: Recycle,
-                                                onClick: () => handleRestore(
-                                                    item._id,
-                                                    "notebook"
-                                                ),
+                                                onClick: () =>
+                                                    handleRestore(
+                                                        item._id,
+                                                        "notebook",
+                                                    ),
                                                 variant: "default",
                                             },
                                             {
                                                 label: "Delete Paermanently",
                                                 icon: Trash2,
-                                                onClick: () => setDeleteTarget(item._id as unknown as DeleteTarget),
+                                                onClick: () =>
+                                                    setDeleteTarget(
+                                                        item._id as unknown as DeleteTarget,
+                                                    ),
                                                 variant: "destructive",
                                             },
                                         ]}
-                                        key={item._id} refreshNotebook={function (): Promise<void> {
-                                            throw new Error("Function not implemented.");
-                                        } }                                    />
+                                        key={item._id}
+                                        refreshNotebook={function (): Promise<void> {
+                                            throw new Error(
+                                                "Function not implemented.",
+                                            );
+                                        }}
+                                    />
                                 ))}
                             </div>
                         )}
@@ -467,20 +492,32 @@ export default function Recyclebin() {
                                         customSnippetMenu={[
                                             {
                                                 icon: Recycle,
-                                                onClick: () => handleRestore(
-                                                    item._id,
-                                                    "snippet"
-                                                ),
+                                                onClick: () =>
+                                                    handleRestore(
+                                                        item._id,
+                                                        "snippet",
+                                                    ),
                                                 label: "Restore",
                                             },
                                             {
                                                 icon: Trash2,
-                                                onClick: () => setDeleteTarget(item._id as unknown as DeleteTarget),
+                                                onClick: () =>
+                                                    setDeleteTarget(
+                                                        item._id as unknown as DeleteTarget,
+                                                    ),
                                                 label: "Delete Permanently",
                                             },
-                                        ]} setSnippets={function (value: SetStateAction<[] | Snippets[]>): void {
-                                            throw new Error("Function not implemented.");
-                                        } }                                    />
+                                        ]}
+                                        setSnippets={function (
+                                            value: SetStateAction<
+                                                [] | Snippets[]
+                                            >,
+                                        ): void {
+                                            throw new Error(
+                                                "Function not implemented.",
+                                            );
+                                        }}
+                                    />
                                 ))}
                             </div>
                         )}
@@ -502,7 +539,10 @@ export default function Recyclebin() {
                                                 label: "Restore",
                                                 value: "restore",
                                                 onClick: (folder) => {
-                                                    handleRestore(folder._id as string, "folder");
+                                                    handleRestore(
+                                                        folder._id as string,
+                                                        "folder",
+                                                    );
                                                 },
                                             },
                                             {
@@ -510,9 +550,11 @@ export default function Recyclebin() {
                                                 label: "Delete Permanently",
                                                 value: "delete",
                                                 onClick: (folder) => {
-                                                    setDeleteTarget(folder._id as unknown as DeleteTarget);
+                                                    setDeleteTarget(
+                                                        folder._id as unknown as DeleteTarget,
+                                                    );
                                                 },
-                                            }
+                                            },
                                         ]}
                                     />
                                 ))}

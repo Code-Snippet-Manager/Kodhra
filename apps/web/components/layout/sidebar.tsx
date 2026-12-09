@@ -1,5 +1,7 @@
 "use client";
 import CreateNewFolder from "@/components/folder/create-new-folder";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { clsx } from "cn";
 import {
   BookOpen,
@@ -7,6 +9,7 @@ import {
   ChevronDownIcon,
   CloudDownload,
   Code2,
+  CrownIcon,
   FileText,
   Folder,
   FolderPlus,
@@ -336,8 +339,16 @@ export default function Sidebar() {
             </div>
           );
         })}
+        <ul className={"my-3"}>
+          <li>
+            <Button className={"w-full"}>
+              <CrownIcon size={18} />
+              Upgrade
+              <Badge variant={"secondary"}>Pro</Badge>
+            </Button>
+          </li>
+        </ul>
       </nav>
-      <div className="my-4" />
     </div>
   );
 }

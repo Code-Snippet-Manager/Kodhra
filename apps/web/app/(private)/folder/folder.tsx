@@ -23,12 +23,14 @@ type SelectedFolder = {
   _id: string;
   name: string;
   color: string;
+  isPublic: boolean;
 };
 type FolderType = {
   _id: string;
   name: string;
   color: string;
   createdAt: string;
+  isPublic: boolean;
 };
 const getFolderUrl = (id: string) => {
   if (typeof window === "undefined") return "";
@@ -48,6 +50,7 @@ export default function FolderPage() {
     _id: "",
     name: "",
     color: "#000000",
+    isPublic: false,
   });
 
   const [folderList, setFolderList] = useState<Folder[]>([]);
@@ -62,6 +65,7 @@ export default function FolderPage() {
       _id: folder._id,
       name: folder.name,
       color: folder.color,
+      isPublic: folder.isPublic,
     });
   };
   const refreshFolders = useCallback(async () => {
@@ -72,6 +76,7 @@ export default function FolderPage() {
         setLoading,
       });
       setFolderList(data as Folder[]);
+      setFolders(data as Folder[]);
     } catch (error) {
       console.error("Folder fetch error:", error);
     }
